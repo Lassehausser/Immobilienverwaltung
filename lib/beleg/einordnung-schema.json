@@ -1,0 +1,55 @@
+{
+  "$comment": "Erster Durchgang: was fuer ein Blatt ist das. Sonst nichts. Begruendung in ADR 0073. Bis zum 2026-09-09 stand diese Frage im Rechnungsschema, und jedes Blatt lief durch den Rechnungsfragebogen, auch das Wartungsprotokoll und der Mietvertrag. Mit dem dritten Schema (ADR 0072) war absehbar, dass es ein viertes und fuenftes gibt; die Einordnung gehoert dann keinem von ihnen. Die Beschreibung der Dokumentart ist WOERTLICH dieselbe wie in rechnung-schema.json, und ein Test haelt das fest. Sie ist an 124 Aufnahmen gemessen (sonstiges von 32 auf 10, unlesbar von 11 auf 6) und darf nicht in zwei Fassungen auseinanderlaufen. Dieses Schema fragt bewusst KEINE Werte ab. Wer hier nach Betraegen fragt, hat den Grund fuer die Trennung wieder aufgehoben.",
+  "name": "einordnung",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "dokumentart",
+      "begruendung_fundstelle",
+      "anmerkung"
+    ],
+    "properties": {
+      "dokumentart": {
+        "type": "string",
+        "enum": [
+          "rechnung",
+          "abschlagsrechnung",
+          "gebuehrenbescheid",
+          "versicherungsbeitrag",
+          "mahnung",
+          "messdienstabrechnung",
+          "hausgeldabrechnung",
+          "leistungsnachweis",
+          "lieferschein",
+          "informationsblatt",
+          "eigene_notiz",
+          "eigene_abrechnung",
+          "mietvertrag",
+          "mietanpassung",
+          "angebot",
+          "kontoauszug",
+          "wirtschaftsplan",
+          "sonstiges",
+          "unlesbar"
+        ],
+        "description": "Was fuer ein Dokument liegt vor. Steht bewusst an erster Stelle: sie entscheidet, ob ueberhaupt Zahlen gelesen werden. Lieber eine ehrliche Absage als erfundene Zahlen.\n\nTraegt Kosten: rechnung (Handwerker, Versorger, Dienstleister) | abschlagsrechnung (Abschlag oder Teilrechnung, auf die eine Schlussrechnung folgt) | gebuehrenbescheid (Behoerde, etwa Grundsteuer oder Abfall; Widerspruchsfrist statt Zahlungsziel, meist ohne Umsatzsteuer. NICHT ein Bescheid, aufgrund dessen keine Zahlung zu leisten ist, etwa der Grundsteuermessbescheid oder der Grundsteuerwertbescheid des Finanzamts mit dem Steuermessbetrag oder ein anderer Grundlagenbescheid: das ist informationsblatt) | versicherungsbeitrag (Versicherungsteuer, nicht Umsatzsteuer) | mahnung (Mahnung zu einer bestehenden Rechnung) | messdienstabrechnung (Abrechnungspaket ueber Heizung und Wasser, viele Betraege je Nutzer und kein einziger Endbetrag) | hausgeldabrechnung (Jahres- oder Einzelabrechnung einer Hausverwaltung an einen Wohnungseigentuemer einer WEG ueber ein abgelaufenes Jahr: der Absender ist der Verwalter, der Empfaenger der Eigentuemer, das Blatt heisst Abrechnung, Jahresabrechnung oder Einzelabrechnung, nennt Hausgeld oder eine Erhaltungs- oder Instandhaltungsruecklage und ergibt eine Nachzahlung oder ein Guthaben gegenueber den Vorauszahlungen. Eine solche Abrechnung bleibt eine hausgeldabrechnung, auch wenn sie den Wirtschaftsplan nur erwaehnt, etwa als Zufuehrung lt. Wirtschaftsplan. Spalten wie Gesamt und Ihr Anteil allein machen es NICHT dazu: NICHT der Plan fuer ein kommendes oder laufendes Jahr (das ist wirtschaftsplan), NICHT die Betriebskostenabrechnung eines Vermieters an seinen Mieter, auch wenn sie nach Miteigentumsanteilen verteilt oder ein Anschreiben vorne hat (das ist eigene_abrechnung), und NICHT das Abrechnungspaket eines Messdienstes wie Minol, Techem, ista oder Brunata (das ist messdienstabrechnung)).\n\nTraegt nie Geld: leistungsnachweis (Arbeitsbericht, Wartungs- oder Messprotokoll, Pruefbescheinigung, Laborbefund) | lieferschein (belegt die Menge, nicht die Kosten) | informationsblatt (Hinweis oder Anschreiben ohne Zahlungsaufforderung, auch das Begleitschreiben zu einer Abrechnung, wenn auf dem Blatt selbst keine Kostenaufstellung steht) | eigene_notiz (handschriftlicher Zaehlerstand, Oelbestand, Merkzettel).\n\nDarf nie eine Kostenzeile erzeugen, auch wenn Betraege darauf stehen: eigene_abrechnung (eine vom Vermieter selbst erstellte Betriebskostenabrechnung an einen Mieter, erkennbar daran, dass der Vermieter der Absender ist) | mietvertrag (der Vertrag selbst, der das Mietverhaeltnis begruendet — NICHT ein Mietantrag, eine Mieterselbstauskunft, ein Expose oder Unterlagen eines Maklers, auch wenn Miete, Wohnung und Namen daraufstehen: das ist sonstiges) | mietanpassung (ein Schreiben oder eine Vereinbarung zu einem bestehenden Mietverhaeltnis, das Miete oder Vorauszahlung ab einem Stichtag aendert: Mieterhoehung, Zustimmungsverlangen, Anpassung der Vorauszahlung; erkennbar an alt und neu, bisher und kuenftig, ab dem, Erhoehung, Zustimmung — NICHT der Vertrag, auch wenn Miete und Mieter daraufstehen, und NICHT ein Preisschreiben eines Versorgers zu Strom, Gas, Wasser oder Fernwaerme: das ist informationsblatt) | angebot (Kostenvoranschlag, sieht einer Rechnung aehnlich) | kontoauszug | wirtschaftsplan (Wirtschaftsplan oder Einzelwirtschaftsplan einer WEG-Verwaltung an einen Wohnungseigentuemer fuer ein Jahr, das zum Datum des Schreibens noch bevorsteht oder gerade laeuft: Planzahlen statt angefallener Kosten, Spalten wie Voranschlag oder Ausgaben Voranschlag, und als Ergebnis ein neues Hausgeld je Monat, Vierteljahr oder Jahr, oft mit der Zufuehrung zur Ruecklage und einer Neufestsetzung der Betraege bisher und ab dem Stichtag. Keine Nachzahlung und kein Guthaben. Sieht aus wie eine hausgeldabrechnung, mit demselben Absender, denselben Spalten Gesamt und Ihr Anteil und denselben Verteilerschluesseln; entscheidend sind Ueberschrift, Zeitraum und Ergebnis).\n\nsonstiges nur, wenn nichts davon passt. unlesbar, wenn das Blatt nicht zu entziffern ist."
+      },
+      "begruendung_fundstelle": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Der Textausschnitt vom Blatt, an dem du die Art erkannt hast, woertlich und nicht umformuliert. Etwa die Ueberschrift \"Mietvertrag ueber Wohnraum\", das Wort \"Rechnung\" im Briefkopf, oder \"Wartungsprotokoll\". Er dient dazu, die Einordnung zu pruefen, ohne das ganze Blatt zu lesen. Steht nirgends etwas, woran es festzumachen waere, bleibt das Feld null — das ist selbst eine Auskunft."
+      },
+      "anmerkung": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Was an der Einordnung unsicher ist. Etwa: das Blatt traegt zwei Ueberschriften, es ist erkennbar angeschnitten, es sieht aus wie eine Rechnung, ist aber vom Vermieter selbst abgesendet. Ein Satz. Leer lassen, wenn nichts unklar war."
+      }
+    }
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "app/(anwendung)/abrechnungen/[id]/(lauf)/abschluss/page.tsx": {
+    "objekte": 3
+  },
+  "app/(anwendung)/abrechnungen/[id]/(lauf)/layout.tsx": {
+    "?": 4
+  },
+  "app/(anwendung)/abrechnungen/[id]/(lauf)/pruefen/page.tsx": {
+    "belege": 3,
+    "einrichtung": 1,
+    "objekte": 1
+  },
+  "app/(anwendung)/abrechnungen/page.tsx": {
+    "objekte": 1
+  },
+  "app/(anwendung)/belege/pruefen/page.tsx": {
+    "?": 1,
+    "dokumente": 1
+  },
+  "app/(anwendung)/dokumente/[id]/page.tsx": {
+    "?": 2,
+    "belege": 3,
+    "objekte": 2
+  },
+  "app/(anwendung)/dokumente/page.tsx": {
+    "?": 1,
+    "belege": 3
+  },
+  "app/(anwendung)/finanzen/[id]/page.tsx": {
+    "objekte": 1
+  },
+  "app/(anwendung)/finanzen/page.tsx": {
+    "?": 1,
+    "objekte": 1
+  },
+  "app/(anwendung)/hilfe/page.tsx": {
+    "?": 1
+  },
+  "app/(anwendung)/objekte/[id]/mietverhaeltnisse/page.tsx": {
+    "?": 1
+  },
+  "app/(anwendung)/objekte/[id]/page.tsx": {
+    "abrechnungen": 2,
+    "belege": 2,
+    "dokumente": 2
+  },
+  "app/(anwendung)/objekte/[id]/umlagepraxis/page.tsx": {
+    "?": 1
+  },
+  "app/(anwendung)/objekte/[id]/verbrauchsmengen/[jahr]/page.tsx": {
+    "abrechnungen": 2
+  },
+  "app/(anwendung)/start/page.tsx": {
+    "?": 3,
+    "abrechnungen": 1,
+    "dokumente": 1,
+    "einstellungen": 2,
+    "objekte": 3
+  },
+  "app/agb/page.tsx": {
+    "einrichtung": 1
+  },
+  "app/anmeldung/page.tsx": {
+    "einrichtung": 1
+  },
+  "app/datenschutz/page.tsx": {
+    "einrichtung": 1
+  },
+  "app/einrichtung/objekt/page.tsx": {
+    "?": 1
+  },
+  "app/einrichtung/spaeter/page.tsx": {
+    "?": 1
+  },
+  "app/einrichtung/upload/abrechnung/pruefen/page.tsx": {
+    "objekte": 1
+  },
+  "app/einrichtung/upload/mietvertraege/page.tsx": {
+    "?": 1
+  },
+  "app/einrichtung/upload/mietvertraege/pruefen/page.tsx": {
+    "?": 2
+  },
+  "app/page.tsx": {
+    "?": 2
+  },
+  "components/abgleich-vermieter.tsx": {
+    "dokumente": 1
+  },
+  "components/abrechnung-an-mieter.tsx": {
+    "?": 1,
+    "einstellungen": 2,
+    "objekte": 1
+  },
+  "components/abrechnungspruefung.tsx": {
+    "objekte": 1
+  },
+  "components/aenderungskarte.tsx": {
+    "einrichtung": 1
+  },
+  "components/anpassungspruefung.tsx": {
+    "objekte": 1
+  },
+  "components/archivliste.tsx": {
+    "dokumente": 1
+  },
+  "components/ausgaben-karte.tsx": {
+    "belege": 1,
+    "dokumente": 1
+  },
+  "components/blattpruefer.tsx": {
+    "?": 1
+  },
+  "components/dieselbe-datei.tsx": {
+    "?": 2,
+    "dokumente": 1
+  },
+  "components/dokument-dateien.tsx": {
+    "?": 1
+  },
+  "components/dokument-entfernen.tsx": {
+    "?": 1
+  },
+  "components/doppelverdacht-hinweis.tsx": {
+    "?": 1,
+    "belege": 2
+  },
+  "components/duplikat-seite.tsx": {
+    "?": 1,
+    "dokumente": 3
+  },
+  "components/eigentuemergemeinschaft-frage.tsx": {
+    "dokumente": 1
+  },
+  "components/einstellungen.tsx": {
+    "?": 1,
+    "einstellungen": 1
+  },
+  "components/entfernt-hinweise.tsx": {
+    "dokumente": 1
+  },
+  "components/finanzen-ansicht.tsx": {
+    "?": 3,
+    "einstellungen": 1
+  },
+  "components/flaechenvorschlaege.tsx": {
+    "dokumente": 1
+  },
+  "components/formregeln.tsx": {
+    "?": 1
+  },
+  "components/handy.tsx": {
+    "start": 2
+  },
+  "components/hinderniswege.tsx": {
+    "?": 6,
+    "belege": 3,
+    "dokumente": 3
+  },
+  "components/knopf.tsx": {
+    "?": 2
+  },
+  "components/leseleiste.tsx": {
+    "?": 4,
+    "einrichtung": 2
+  },
+  "components/miete-anpassen.tsx": {
+    "?": 1
+  },
+  "components/mietverhaeltnisse-erfassung.tsx": {
+    "?": 2,
+    "dokumente": 2
+  },
+  "components/naechste-rechnung.tsx": {
+    "belege": 1,
+    "dokumente": 1
+  },
+  "components/objekt-ansicht.tsx": {
+    "?": 3,
+    "dokumente": 1,
+    "finanzen": 1,
+    "objekte": 1
+  },
+  "components/objekt-aus-unterlagen.tsx": {
+    "objekte": 1
+  },
+  "components/objekt-fall.tsx": {
+    "objekte": 1
+  },
+  "components/offene-rechnungen.tsx": {
+    "belege": 2
+  },
+  "components/paketpruefung.tsx": {
+    "objekte": 1
+  },
+  "components/personen-aus-vertraegen.tsx": {
+    "dokumente": 1
+  },
+  "components/rechnungsmaske.tsx": {
+    "belege": 2,
+    "dokumente": 6
+  },
+  "components/rueckfragen.tsx": {
+    "dokumente": 2
+  },
+  "components/start-uebersicht.tsx": {
+    "?": 2,
+    "abrechnungen": 2,
+    "belege": 3,
+    "dokumente": 1,
+    "einstellungen": 1,
+    "finanzen": 3,
+    "objekte": 9
+  },
+  "components/tagesgruss.tsx": {
+    "?": 3,
+    "dokumente": 1
+  },
+  "components/termine.ts": {
+    "abrechnungen": 1,
+    "finanzen": 1,
+    "objekte": 1
+  },
+  "components/tour/rundgang.tsx": {
+    "?": 1
+  },
+  "components/umlagepraxis.tsx": {
+    "einrichtung": 1
+  },
+  "components/upload.tsx": {
+    "?": 2,
+    "dokumente": 1,
+    "einrichtung": 3
+  },
+  "components/verbrauchsanteil-vorschlag.tsx": {
+    "dokumente": 1
+  },
+  "components/warteseite.tsx": {
+    "?": 1
+  },
+  "components/willkommen.tsx": {
+    "start": 2
+  }
+}

@@ -1,0 +1,2512 @@
+@import "tailwindcss";
+
+/* Am Handy: Touch und die kuerzere Seite unter 600 px, dieselbe Abfrage wie
+   `HANDY` in components/handy.tsx. Als Variante, damit eine Klasse sagen
+   kann, was nur dort gilt: `handy:hidden`, `hidden handy:flex` (ADR 0468). */
+@custom-variant handy {
+  @media (pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px) {
+    @slot;
+  }
+}
+
+/* ===========================================================================
+   Design-Tokens.
+
+   Verbindliche Quelle ist das Designsystem "Nebenkosten — Design System".
+   Die Token-Namen sind von dort uebernommen (--beige, --green, --taupe,
+   --red), damit Code und Spezimen dieselbe Sprache sprechen.
+   CLAUDE.md fasst die Regeln zusammen; abweichen darf hier nichts.
+   =========================================================================== */
+
+@theme {
+  /* --- Farben ------------------------------------------------------------
+     Kontrast auf Weiss, aus den Kontrast-Regeln des Systems:
+       #0A0A0A 19,8:1  Fliesstext, Ueberschriften, Zahlen
+       #20273B 14,1:1  Buttons, Links, Fokusrahmen
+       #1B4332 10,4:1  Statustext Erfolg
+       #B3261E  6,4:1  Fehlertext
+       #9C6B63  4,47:1 knapp unter AA - nur kurze Statuslabels mit Icon
+       #B8A48E  2,4:1  nie Text, nur Rahmen und Flaechen                     */
+  /* Revolut-Richtung (Entwurf 2026-09-29): hellgrauer, flacher Grund, weisse
+     Karten ohne Rand, Marineblau (#20273B) als Akzent. */
+  --color-grund: #f2f2f7;
+  --color-text: #191c1f;
+  /* `navy` ist der Name der Bedienfarbe, nicht mehr ihr Ton: aus dem
+     gedeckten Marineblau ist ein Indigo geworden. Der alte Ton (#20273B)
+     war auf Glas nicht mehr zu sehen - gedeckte Farben verschwinden hinter
+     einer durchscheinenden Flaeche, weil sie selbst schon halb Grau sind.
+     15,3:1 auf dem hellen Grund. */
+  --color-navy: #20273b; /* Marineblau der Spezimen */
+  --color-green: #0b7a4b;
+  --color-taupe: #a15c00;
+  /* Die Markierung einer Angabe, die einen Blick verdient (Abschluss der
+     Einrichtung, ansehen.ts): wie mit dem Textmarker hinterlegt und
+     unterstrichen, in Bernstein statt Taupe (Nico 2026-10-01: Dreieck und
+     Pfirsichton sahen „nach Claude aus"). Am Tag dunkler, damit die Schrift
+     in dieser Farbe 4,5:1 auf Weiss haelt. */
+  --markierung: #d99a00;
+  --markierung-flaeche: rgba(250, 199, 60, 0.22);
+  --markierung-text: #7a5200;
+  --color-red: #c4291c;
+  /* Rahmen und ruhige Flaechen sind jetzt neutral statt beige-braun. Warm
+     getoente Linien lesen sich auf Glas als Schmutz, nicht als Kante. */
+  --color-beige: #8a8f98;
+
+  /* Toenungen. Das System erlaubt genau drei Stufen: 8 / 16 / 32 Prozent.
+     Ein anderer Wert ist ein Fehler, kein Feinschliff. */
+  --color-beige-08: rgba(25, 28, 31, 0.04);  /* Zeilen-Hover, dezente Flaechen */
+  --color-beige-16: rgba(25, 28, 31, 0.08);  /* Button sekundaer, gedrueckt */
+  --color-beige-32: rgba(25, 28, 31, 0.1);   /* Trennlinien */
+
+  /* Statusflaechen in Hinweisen. Ebenfalls 8 Prozent. */
+  /* Navy bei 8 %: fuer den Moment, in dem eine Datei ueber der Ablageflaeche
+     haengt. Dieselbe Stufe wie die uebrigen Toenungen. */
+  --color-navy-08: rgba(32, 39, 59, 0.08);
+  --color-green-08: rgba(11, 107, 70, 0.09);
+  --color-taupe-08: rgba(138, 90, 43, 0.09);
+  --color-red-08: rgba(179, 38, 30, 0.08);
+
+  /* Zustaende des primaeren Buttons, aus der Zustandstabelle. */
+  --color-navy-hover: #323c58;
+  --color-navy-aktiv: #161b2a;
+
+  /* Die Flaeche des primaeren Knopfs, getrennt vom Akzent fuer Links und
+     Fokus. Am Tag sind beide dasselbe Marineblau; im Dunkeln bleibt der
+     Knopf dunkel wie die Betragskarte, waehrend Links hell werden muessen,
+     um auf Schwarz lesbar zu sein. */
+  --color-knopf: #20273b;
+  --color-knopf-hover: #323c58;
+  --color-knopf-aktiv: #161b2a;
+  --color-knopf-text: #ffffff;
+  /* Nebenknopf: am Tag eine leichte graue Flaeche, im Dunkeln dasselbe
+     dunkle Marineblau wie der Hauptknopf. */
+  --color-nebenknopf: rgba(25, 28, 31, 0.08);
+  --color-nebenknopf-hover: rgba(25, 28, 31, 0.12);
+  --color-nebenknopf-text: #191c1f;
+  /* Der gewaehlte Stand eines Schalters (Pillen „Alle“/„offen“ auf
+     /dokumente, #1610). Am Tag die Flaeche des Hauptknopfs; im Dunkeln hell,
+     weil dort Haupt- und Nebenknopf denselben Ton tragen und gewaehlt und
+     nicht gewaehlt sonst gleich aussaehen. */
+  --color-schalter-an: #20273b;
+  --color-schalter-an-text: #ffffff;
+
+  /* Dialog-Abdunklung. Die einzige weitere zulaessige Transparenz. */
+  --color-abdunklung: rgba(0, 0, 0, 0.4);
+
+  /* --- Typografie --------------------------------------------------------
+     Fuenf feste Stufen, keine Zwischenwerte.
+       H1        32 / 1.2 / 0       Montserrat 600, Versalien
+       H2        20 / 1.3 / 0.04em  Montserrat 500, Versalien
+       H3        18 / 1.4 / 0.02em  Montserrat 500, gemischt
+       Fliesstext 16 / 1.6 / normal Inter
+       Kleintext  13 / 1.4 / 0.01em Inter                                    */
+  --font-ueberschrift: var(--schrift-ueberschrift), "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-text: var(--schrift-text), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Ueberschriften laufen jetzt gemischt und ENG.
+
+     Die Laufweite war gesperrt (+0,04em an H2, +0,02em an H3) - das ist
+     die Einstellung, die gesetzte Versalien brauchen, damit sie nicht
+     verklumpen. Ohne Versalien ist sie falsch herum: bei grossen Graden
+     stehen Buchstaben von sich aus zu weit auseinander, und erst eine
+     NEGATIVE Laufweite laesst eine Ueberschrift kompakt und teuer wirken.
+
+     H1 waechst von 32 auf 36px und von Schnitt 600 auf 650. Auf einer
+     Seite, deren Flaechen fast alle durchscheinend sind, ist die
+     Ueberschrift das einzige Element mit echter Schwaerze - sie darf
+     traegt die Gliederung dann auch allein. */
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.022em;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 1.0625rem;
+  --text-h3--line-height: 1.4;
+  --text-h3--letter-spacing: -0.008em;
+  --text-fliess: 1rem;
+  --text-fliess--line-height: 1.6;
+  /* Kleintext laeuft minimal gesperrt - unter 14px hilft das der
+     Lesbarkeit, anders als bei den grossen Graden. Unveraendert. */
+  --text-klein: 0.8125rem;
+  --text-klein--line-height: 1.45;
+  --text-klein--letter-spacing: 0.005em;
+
+  /* --- Abstaende ---------------------------------------------------------
+     4 / 8 / 16 / 24 / 32 / 48 / 64. Feste Werte, keine Zwischenschritte.
+     8px zwischen Icon und Text, 24px zwischen Zeilengruppen,
+     64px zwischen Seitenabschnitten.                                        */
+  --spacing-a1: 4px;
+  --spacing-a2: 8px;
+  --spacing-a3: 16px;
+  --spacing-a4: 24px;
+  --spacing-a5: 32px;
+  --spacing-a6: 48px;
+  --spacing-a7: 64px;
+
+  /* --- Form --------------------------------------------------------------
+     Seit dem 2026-09-15 sind die Ecken gerundet: 12px fuer Behaelter, 8px
+     fuer Bedienelemente. Vorher 0px und 2px. Weich, aber keine Pille - das
+     Vorbild sind Notion, Claude und ChatGPT. → ADR 0108
+
+     Zwei Werte, keine Zwischenstufe. Auch das Kontrollkaestchen bekommt
+     keinen dritten: es bleibt eckig, ganz ohne Radius, damit es sich vom
+     runden Radiopunkt unterscheidet. Wer eine weitere Groesse zu brauchen
+     glaubt, aendert zuerst das Designsystem.                                */
+  /* Seit dem 2026-09-21 20px statt 12px. Das Vorbild, das der
+     Projektinhaber uebergeben hat, traegt sehr runde Ecken - auf einer
+     schwebenden Scheibe liest sich eine enge Ecke als ausgeschnitten, eine
+     weite als gefertigt. Bedienelemente bleiben bei 8px: ein Knopf mit 20px
+     waere eine Pille, und die schliesst das System aus. */
+  --radius-behaelter: 24px; /* Container, Karten, Hinweisflaechen */
+  /* Luft um die schwebende Leiste, auf allen drei Kanten gleich. */
+  /* Luft um die Leiste: sie steht als gerundete Flaeche mit Rand im
+     Fenster, ohne Schatten. */
+  --leiste-luft: 12px;
+  --radius-bedien: 12px;     /* Buttons und Eingabefelder */
+
+  /* Klickflaechen, auch auf Mobile. */
+  --groesse-klick: 44px;
+  /* Drei Buttonhoehen: klein / standard / gross. */
+  --hoehe-klein: 36px;
+  --hoehe-standard: 44px;
+  --hoehe-gross: 52px;
+
+  /* --- Schatten ----------------------------------------------------------
+     Keine, mit einer Ausnahme: schwebende Ebenen (Dialog, Toast).
+     Karten tragen nie Schatten, sondern eine Haarlinie. */
+  --shadow-schwebend: 0 8px 32px rgba(25, 28, 31, 0.12);
+  /* Der Verlauf hinter der Hauptzahl einer Seite (Revolut-Richtung). Marineblau
+     in drei Stufen, kein Lila. */
+  --verlauf-held: radial-gradient(120% 140% at 100% 0%, rgba(120, 140, 190, 0.45) 0%, rgba(120, 140, 190, 0) 55%), linear-gradient(135deg, #161b2a 0%, #20273b 45%, #3a4566 100%);
+  /* Seit dem 2026-09-30 steht die Hauptzahl nicht mehr auf dem deckenden
+     Verlauf oben, sondern auf blau getoentem Glas (`.glas-held`): der
+     Verlauf passte neben den Glaskarten nicht mehr (Nico). Der Verlauf
+     bleibt als Rueckfall bei "Transparenz reduzieren". Die Toenung ist so
+     dicht, dass weisse Schrift auch ueber hellem Grund weit ueber 4,5:1
+     bleibt (#20273B bei 80% ueber #F2F2F7 ergibt etwa #4A5061). */
+  --held-flaeche: rgba(32, 39, 59, 0.8);
+  --held-glanz:
+    radial-gradient(90% 120% at 100% 0%, rgba(143, 180, 214, 0.35) 0%, rgba(143, 180, 214, 0) 55%),
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 30%, rgba(255, 255, 255, 0) 55%);
+
+  /* --- Bewegung ----------------------------------------------------------
+     150-200ms, kein Bounce. Die 200ms sind die Grenze fuer EIN Element;
+     der Auftritt einer Seite reiht mehrere aneinander. → ADR 0110 */
+  /* Schneller als bisher. 200ms waren die Obergrenze des Designsystems und
+     standen ueberall als Regelwert - an einem Hover fuehlt sich das traege
+     an, weil die Antwort erst kommt, wenn der Zeiger schon steht. 120ms
+     sind an der Schwelle, an der eine Antwort als sofort gilt.
+
+     Die Kurve startet steiler: der Wert bewegt sich am Anfang schnell und
+     laeuft weich aus. Das ist es, was "schnell" und trotzdem nicht
+     "ruckartig" aussehen laesst. */
+  --kurve: cubic-bezier(0.16, 1, 0.3, 1);
+  --uebergang: 120ms;       /* Hover, Ein- und Ausblenden */
+
+  /* Auftritt einer Seite: Weg von unten, Dauer je Block, Takt dazwischen.
+     8px steigt sichtbar, ohne dass aus dem Auftauchen ein Rutschen wird.
+
+     Die Dauer ist mit 320ms laenger als --uebergang und hat deshalb einen
+     eigenen Wert. Mit 200ms war der Auftritt dem Projektinhaber am
+     2026-09-15 zu schnell - und bei zwei bis drei Bloecken je Seite traegt
+     die Dauer das Empfinden, nicht der Takt.
+
+     60ms mal fuenf Versaetze plus 320ms ergeben 620ms im schlechtesten
+     Fall; bei drei Bloecken sind es 440ms. */
+  --auftritt-weg: 10px;
+  --auftritt-dauer: 260ms;
+  --auftritt-takt: 40ms;
+
+  /* Hinaus beschleunigt, herein bremst. Die Karten auf dem Abschluss
+     (components/lueckenkarten.tsx) fliegen seitlich aus dem Bild; mit
+     --kurve, die am Anfang schnell ist und weich auslaeuft, schliche eine
+     Karte, die geht, am Ende aus dem Fenster. Die umgekehrte Kurve laesst sie
+     losziehen. Die Dauer ist --auftritt-dauer: dieselbe Zeit, in der eine
+     Seite auftritt. */
+  --kurve-hinaus: cubic-bezier(0.7, 0, 0.84, 0);
+
+  /* --- Glas --------------------------------------------------------------
+
+     Eine Milchglasscheibe zeigt nur dann etwas, wenn hinter ihr etwas liegt.
+     Auf einer weissen Flaeche ist verwischtes Weiss wieder Weiss - genau
+     deshalb bringt `backdrop-filter` allein gar nichts. Das Glas braucht
+     also zwei Teile: einen farbigen Grund (`--schimmer-*`, unten als
+     `.aurora` gesetzt) und die Scheibe darueber.
+
+     Die Deckkraft ist mit 0,62 hoch fuer Glas. Das ist Absicht: darunter
+     stehen Betraege und Flaechen, und das Designsystem fuehrt fuer jede
+     Textfarbe ein geprueftes Kontrastverhaeltnis. Bei 0,62 auf dem hellen
+     Schimmer bleibt #0A0A0A weit ueber 4,5:1; bei 0,3 - der Deckkraft, die
+     nach Glas aussieht - nicht mehr verlaesslich.
+
+     `saturate` hebt die Farbe hinter der Scheibe an, damit der Schimmer
+     durchkommt, ohne dass der Grund selbst kraeftiger werden muss. */
+  /* Seit dem 2026-09-30 wieder Glas (Nico): hinter den Karten liegt jetzt
+     ein farbiger, bewegter Schein, und genau der fehlte, als ADR 0225 das
+     Glas zurueckgenommen hat. Weiss bei 55%, darueber der Weichzeichner aus
+     `--glas-filter`; eine helle Kante und ein heller Saum oben geben der
+     Scheibe ihre Dicke. */
+  --glas-flaeche: rgba(255, 255, 255, 0.55);
+  --glas-kante: rgba(255, 255, 255, 0.75);
+  /* Der Lichtsaum INNEN, direkt hinter der Kante. Er ist das, was eine
+     Scheibe von einem getoenten Rechteck unterscheidet: Glas hat eine Dicke,
+     und die faengt Licht. Auf Hell bleibt er zart, sonst wird die Karte
+     milchig. */
+  --glas-saum: rgba(255, 255, 255, 0.9);
+  --glas-saum-unten: rgba(27, 58, 91, 0.06);
+  /* Der Glanz (Nico 2026-09-30: "das Glaenzende, was Glas an sich hat"):
+     Licht, das von oben links auf die Scheibe faellt. Ein heller Fleck in
+     der Ecke und ein schraeger Schimmer, der zur Mitte hin auslaeuft. Als
+     `background-image` und nicht als Pseudo-Element, damit er der Rundung
+     folgt (siehe `.glas`). */
+  --glas-glanz:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 30%, rgba(255, 255, 255, 0) 55%);
+
+  /* Die Leiste steht ueber dem Inhalt und traegt die Orientierung. Sie ist
+     etwas dichter als eine Karte: was durch sie hindurchscheint, soll Farbe
+     sein und nicht lesbarer Text der Seite dahinter. */
+  /* Die Leiste laesst den Schein dahinter leicht durch. */
+  --glas-leiste: rgba(242, 242, 247, 0.6);
+  /* Der Schein hinter der Seite (components/dunkelgrund.tsx), am Tag: ein
+     blaugrauer Hof oben links auf dem hellen Grund, zarte Streifen in
+     Marineblau. Deckkraft seit dem 2026-09-30 0.3 statt 0.1 - auf dem
+     hellen Grund war der Schein kaum zu sehen (Nico).
+
+     Seit dem 2026-09-30 in den Farben der Morrie-Variante aus dem Entwurf
+     (hausverwaltung-entwurf, app/varianten.css): Streifen in Preussisch
+     #1B3A5B statt Marineblau, die beiden treibenden Lichtflecken als
+     heller Himmel #8FB4D6 und Glut #C4692F (Nico). */
+  --schein-hof: #d9deea;
+  --schein-ende: #f2f2f7;
+  --dunkelgrund-streifen: #1b3a5b;
+  --schein-fleck-1: #8fb4d6;
+  --schein-fleck-2: #c4692f;
+  /* Dazu Gruen und Gelb aus derselben Variante (Nico 2026-09-30), in der
+     hellen Fassung der Tabelle dort: die dunklen Toene #2E6B52 und #8A5A2B
+     wirken auf hellem Grund wie Schmutz, nicht wie Licht. */
+  --schein-fleck-3: #6fc7a0;
+  --schein-fleck-4: #e0a65c;
+  --schein-streifen-deckkraft: 0.3;
+  --schein-fleck-deckkraft: 0.35;
+  /* Gruen und Gelb deutlicher als der Rest (Nico 2026-09-30). */
+  --schein-fleck-farbig-deckkraft: 0.55;
+  /* Die Linie zwischen Leiste und Inhalt. */
+  --leiste-rand: rgba(25, 28, 31, 0.1);
+
+  /* Flaechen INNERHALB einer Karte - Tabellenzeilen, Reiter, Kacheln. Sie
+     liegen auf Glas und duerfen deshalb fast nichts sein, sonst entsteht
+     Milchglas auf Milchglas und beides verliert seine Kante. */
+  --glas-zart: rgba(25, 28, 31, 0.04);
+
+  /* **Schwebende Ebenen: Infotext, Dialog, Toast.**
+
+     Sie sind die Ausnahme von allem, was ueber Glas sonst gilt. Eine Scheibe
+     im Fluss der Seite darf durchscheinen - sie hat nichts zu verbergen, und
+     was hinter ihr liegt, ist Grund. Eine Ebene, die SICH UEBER Text legt,
+     muss diesen Text verdecken. Sonst liest man beides uebereinander und
+     keines von beidem.
+
+     Genau das ist am 2026-09-21 passiert: der Infotext stand auf
+     `--glas-zart` und war damit zu drei Prozent gefuellt. Der Projektinhaber
+     hat gemeldet, man koenne ihn "fast nicht lesen" - der Seiteninhalt schien
+     ungehindert durch.
+
+     Der Wert ist deshalb fast deckend. Was vom Glas bleibt, ist der
+     Weichzeichner dahinter und die Kante; die Durchsicht ist es nicht. */
+  --glas-schwebend: #ffffff;
+  /* Die Kante der dunklen Kachel und des Knopfs einer Benachrichtigung
+     (ADR 0436): hell ohne, im Dunkeln ein feiner Ring, wie auf der Webseite. */
+  --benachrichtigung-kante: 0 0 0 0 transparent;
+
+  /* Der Ton, den eine Glasflaeche beim Zeigen und im aktiven Zustand
+     annimmt. Navy, weil das die Farbe der Bedienung ist - dieselbe wie am
+     primaeren Knopf und am Fokusrahmen. */
+  --glas-navy-12: rgba(25, 28, 31, 0.05);
+  --glas-navy-20: rgba(25, 28, 31, 0.09);
+
+  /* Der ganze Filter in EINER Variablen, nicht Weite und Saettigung
+     getrennt. Das ist kein Geschmack, sondern Notwendigkeit: geschrieben
+     als `blur(var(--glas-blur))` hat Lightning CSS - der Compiler hinter
+     Tailwind 4 - die Zeile beim Uebersetzen **ersatzlos verworfen**. Er
+     prueft die Argumente von Filterfunktionen statisch, und eine Variable
+     darin kann er nicht pruefen. Im Browser stand dann
+     `backdrop-filter: none`, und das Glas war eine milchige Flaeche ohne
+     Tiefe.
+
+     Als vollstaendiger Wert einer Eigenschaft bleibt `var()` unangetastet. */
+  --glas-filter: blur(20px) saturate(1.4);
+
+  /* Der Schimmer hinter dem Glas. Drei Farbwolken aus der bestehenden
+     Palette - Navy, Taupe, Gruen -, keine neuen Farbtoene. Sehr schwach:
+     sie sollen das Glas tragen, nicht die Seite einfaerben. */
+  /* EIN Leuchten, nicht drei Wolken.
+
+     Bis hierhin standen hier drei pastellige Farbflecken in Navy, Taupe und
+     Gruen. Zusammen ergaben sie einen Verlauf, der bunt war, ohne eine
+     Aussage zu haben - genau das, was an einem Fintech-Bild als verspielt
+     auffaellt. Jetzt traegt der Akzent das Bild allein, und daneben steht
+     nur noch eine kuehle Aufhellung ohne eigenen Farbton. */
+  --schimmer-akzent: rgba(59, 55, 201, 0.22);
+  --schimmer-kuehl: rgba(20, 150, 190, 0.1);
+
+  /* Tiefe. Das Designsystem kennt nur `--shadow-schwebend` fuer Dialog und
+     Toast und sagt ausdruecklich: Karten tragen nie Schatten. Glas ohne
+     jede Tiefe liest sich aber als Schmutzfleck. Der Wert hier ist deshalb
+     sehr weich und sehr hell - zwei geschichtete Lagen, wie es der
+     CSS-Leitfaden fuer weiche Tiefe empfiehlt. */
+  /* Drei Lagen statt zwei: eine harte Kontaktlinie, eine mittlere Lage fuer
+     die Form, eine weite fuer den Abstand zum Grund. Der Leitfaden fuer
+     modernes CSS empfiehlt geschichtete Schatten fuer weiche Tiefe; ein
+     einzelner Radius sieht aus wie aufgeklebt. */
+  --shadow-glas: 0 1px 2px rgba(25, 28, 31, 0.04);
+  /* Beim Zeigen hebt sich die Scheibe. Nur der Schatten waechst und die
+     Kante wird heller - das Element selbst bewegt sich nicht. Eine Karte,
+     die springt, kostet den Setzer Arbeit und wirkt billig. */
+  --shadow-glas-hover: 0 4px 16px rgba(25, 28, 31, 0.08);
+
+  /* --- Raster ------------------------------------------------------------
+     Mobil bis 599 / Tablet 600-1023 / Desktop ab 1024. */
+  --breakpoint-tablet: 600px;
+  --breakpoint-desktop: 1024px;
+
+  /* Inhaltsbreite hoechstens 1120px. */
+  --breite-inhalt: 1120px;
+  /* Hauptnavigation links, fest stehend. */
+  --breite-navigation: 184px; /* fest, app/leistenbreite.ts, ADR 0459 */
+  /* Maximale Zeilenlaenge fuer Fliesstext. Gilt nicht fuer Tabellen. */
+  --breite-lesetext: 52ch;
+  /* Textkarte des gefuehrten Rundgangs. Schmaler als --breite-lesetext, weil
+     sie neben dem hervorgehobenen Bereich stehen muss und nicht darunter. */
+  --breite-tourkarte: 360px;
+
+  /* --- Ebenen ------------------------------------------------------------
+     Die erste Stapelordnung des Projekts. Bis zum 2026-09-09 gab es keine,
+     und der einzige z-index im Baum stand ohne Bezug zu irgendetwas.
+
+     Wer eine Ebene braucht, traegt sie hier ein statt eine Zahl zu raten.
+     Zwischen den Stufen ist absichtlich Luft. */
+  --ebene-inhalt: 0;
+  /* Die Hauptnavigation. Stand bis zum 2026-09-23 als freie Zahl `z-20` im
+     Baustein. Auf dem Handy liegen zwei Dinge eine Stufe darunter: die
+     Kopfzeile mit dem Menueknopf und die Abdunklung hinter dem geoeffneten
+     Menue - beide auf derselben Stufe, die Reihenfolge im Markup legt die
+     Abdunklung ueber die Kopfzeile. */
+  --ebene-leiste: 20;
+  /* Der schwebende Erklaertext hinter dem Info-Knopf (ADR 0135): ueber dem
+     Inhalt, unter dem Rundgang, der alles abdunkelt. */
+  --ebene-schwebend: 50;
+  --ebene-rundgang: 100;
+  /* Der Anmeldedialog liegt ueber allem, auch ueber dem Rundgang: solange die
+     Sitzung gefallen ist, fuehrt kein anderer Weg weiter (Issue #216). */
+  --ebene-sitzung: 200;
+}
+
+@layer base {
+  :root {
+    /* Icons: Standardgroesse 20px. Kleiner nur in Kontrollkaestchen und Tags. */
+    --icon-size: 20px;
+    /* Klick: Zusammenziehen auf 98 Prozent in 150ms - kuerzer als Hover. */
+    --uebergang-druck: 150ms;
+    /* Native Bedienelemente (Datumswahl, Rollbalken) folgen der Darstellung. */
+    color-scheme: light;
+  }
+
+  /* --- Die dunkle Darstellung (ADR 0133) -----------------------------------
+
+     Dieselben Token, andere Werte. Bausteine und Seiten kennen nur die Namen
+     aus @theme oben; Tailwind schreibt sie als var(--color-*) in die
+     Klassen, und diese Regel tauscht die Werte darunter aus.
+
+     Welche Darstellung gilt, entscheidet nicht diese Datei, sondern das
+     Skript aus components/darstellung-skript.ts, das vor dem ersten Bild
+     `data-darstellung` an <html> setzt: "dunkel", wenn das Geraet dunkel
+     eingestellt ist oder der Vermieter es unter Einstellungen gewaehlt hat,
+     sonst "hell". Ohne Skript bleibt es hell. Ein Selektor statt zweier
+     (Attribut und Media Query), damit jedes Token genau einmal hier steht.
+
+     Dunkel heisst nicht schwarz: der Grund ist ein sehr dunkles, leicht
+     blaeuliches Grau, der Text ein warmes Weiss. Die Akzente werden heller,
+     damit sie auf dem dunklen Grund denselben Dienst tun wie auf Weiss:
+       #ECE7DF 14,4:1  Fliesstext, Ueberschriften, Zahlen
+       #A3B1E3  8,3:1  Buttons, Links, Fokusrahmen (und 8,3:1 fuer Text darauf)
+       #7CC79C  9,0:1  Statustext Erfolg
+       #FF8F86  8,0:1  Fehlertext
+       #D3A79E  8,3:1  Statuslabels mit Icon
+       #B8A48E         Beige-Braun bleibt: Rahmen und Toenung, nie Text
+     Die drei Toenungsstufen 8 / 16 / 32 Prozent gelten unveraendert; die
+     Statusflaechen sind 8 Prozent der helleren Statusfarbe.
+
+     Vollstaendigkeit prueft components/__tests__/dunkelmodus.test.ts: jedes
+     --color-* aus @theme muss hier stehen. */
+  :root[data-darstellung="dunkel"] {
+    color-scheme: dark;
+
+    /* Fast schwarz statt dunkelgrau. Ein Grund mit Eigenhelligkeit nimmt
+       dem Glas die Tiefe: die Scheibe hellt auf, der Grund war schon hell,
+       und beide liegen auf derselben Stufe. Bei #0A0B0F hat das Aufhellen
+       wieder etwas zu tun.
+
+       Der Text ist kuehl (#ECEEF4) statt warm (#ECE7DF). Warmes Weiss auf
+       kaltem Grund liest sich als Vergilbung. 17,4:1. */
+    --color-grund: #000000;
+    --color-text: #f5f6f7;
+    --color-navy: #aab4d0;
+    --color-green: #4fd39a;
+    --color-taupe: #e0a65c;
+    --markierung: #fac73c;
+    --markierung-flaeche: rgba(250, 199, 60, 0.12);
+    --markierung-text: #fac73c;
+    --color-red: #ff7a70;
+    --color-beige: #8b90a0;
+
+    /* Kuehles Weiss bei kleinen Deckkraften statt beige-braun. Auf fast
+       schwarzem Grund ist eine warme Linie ein Fleck. */
+    --color-beige-08: rgba(255, 255, 255, 0.05);
+    --color-beige-16: rgba(255, 255, 255, 0.09);
+    --color-beige-32: rgba(255, 255, 255, 0.14);
+
+    --color-navy-08: rgba(170, 180, 208, 0.12);
+    --color-green-08: rgba(79, 211, 154, 0.1);
+    --color-taupe-08: rgba(224, 166, 92, 0.1);
+    --color-red-08: rgba(255, 122, 112, 0.1);
+
+    /* Glas im Dunkeln. Die Scheibe ist etwas durchlaessiger als am Tag
+       (0,55 statt 0,62): auf dunklem Grund traegt schon wenig Aufhellung,
+       und der warme Text #ECE7DF steht darauf weiterhin weit ueber 4,5:1.
+       Die Kante kehrt sich um - im Dunkeln faengt eine Glaskante Licht von
+       oben, statt es abzugeben. */
+    /* Im Dunkeln traegt nicht die Flaeche, sondern die Kante.
+
+       Eine kraeftig gefuellte Scheibe auf fast schwarzem Grund ist ein
+       graues Rechteck - das war der Fehler der vorigen Fassung. Fuellt man
+       sie nur minimal auf und gibt ihr eine deutliche helle Kante, entsteht
+       der Eindruck von Glas, das Licht von hinten faengt. So sind die
+       Vorbilder gebaut. */
+    /* 0,065 statt 0,045 seit dem 2026-09-21. Beim ersten Anlauf war eine
+       hoehere Fuellung falsch, weil dahinter fast nichts lag - die Scheibe
+       wurde ein graues Rechteck. Mit dem kraeftigeren Schimmer nimmt sie
+       jetzt Farbe auf statt Grau, und genau das macht im Vorbild den
+       Unterschied: die Scheibe ist heller als ihre Umgebung. */
+    /* Seit dem 2026-09-30 wieder Glas (Nico): ein dunkler Ton bei 55%, der
+       die Farben des Scheins verwischt durchlaesst. Die helle Schrift bleibt
+       lesbar, weil der Grund dahinter fast ueberall dunkel ist und die
+       Scheibe ihn weiter abdunkelt. */
+    --glas-flaeche: rgba(24, 27, 32, 0.55);
+    /* Im Dunkeln traegt die Kante fast allein - sie darf deshalb deutlich
+       heller sein als am Tag. */
+    --glas-kante: rgba(255, 255, 255, 0.1);
+    --glas-saum: rgba(255, 255, 255, 0.16);
+    --glas-saum-unten: rgba(0, 0, 0, 0.35);
+    /* Im Dunkeln leiser: ein heller Glanz auf dunklem Glas wird sonst zu
+       einem grauen Schleier ueber der Schrift. */
+    --glas-glanz:
+      radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 45%),
+      linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 30%, rgba(255, 255, 255, 0) 55%);
+    /* Die Leiste laesst den Hintergrund leicht durch, ohne Weichzeichner:
+       ein dunkles Marineblau bei 55 Prozent. */
+    --glas-leiste: rgba(12, 15, 24, 0.55);
+    /* Seit dem 2026-09-30 auch im Dunkeln die Morrie-Farben, in der dunklen
+       Fassung aus dem Entwurf: Preussisch #8FB4D6, Glut #DE8B4E, Gruen
+       #6FC7A0, Gelb #E0A65C. Auf Schwarz gingen sie bei 20% unter, deshalb
+       kraeftiger als am Tag (Nico). */
+    --dunkelgrund-streifen: #8fb4d6;
+    --schein-fleck-1: #8fb4d6;
+    --schein-fleck-2: #de8b4e;
+    --schein-fleck-3: #6fc7a0;
+    --schein-fleck-4: #e0a65c;
+    --schein-hof: #2e2e2e;
+    --schein-ende: #000000;
+    --schein-streifen-deckkraft: 0.3;
+    --schein-fleck-deckkraft: 0.45;
+    --schein-fleck-farbig-deckkraft: 0.55;
+    --leiste-rand: rgba(170, 180, 208, 0.14);
+    --glas-zart: rgba(255, 255, 255, 0.05);
+    /* Im Dunkeln ein eigener, aufgehellter Ton statt Weiss bei hoher
+       Deckkraft: eine fast weisse Flaeche waere hier ein Scheinwerfer. */
+    --glas-schwebend: #22262a;
+    --benachrichtigung-kante: inset 0 0 0 1px rgba(170, 180, 208, 0.22);
+    --glas-navy-12: rgba(255, 255, 255, 0.06);
+    --glas-navy-20: rgba(255, 255, 255, 0.1);
+
+    /* Der Schimmer wird kraeftiger, weil dunkle Flaechen Farbe schlucken.
+       Dieselben drei Toene wie am Tag, aus der Dunkelpalette. */
+    /* Im Dunkeln darf das Leuchten deutlich kraeftiger sein: auf fast
+       schwarzem Grund ist es das einzige Licht im Bild, und genau davon
+       lebt der Eindruck. */
+    /* Kraeftiger seit dem 2026-09-21. Das Vorbild lebt davon, dass hinter
+       der Scheibe etwas passiert - ein Grund ohne Farbe laesst auch die
+       beste Kante flach aussehen. Der zweite Ton geht ins Tuerkise, damit
+       der Verlauf eine Richtung hat statt nur heller und dunkler zu werden. */
+    --schimmer-akzent: rgba(112, 96, 255, 0.55);
+    --schimmer-kuehl: rgba(60, 180, 220, 0.22);
+
+    /* Im Dunkeln traegt ein schwarzer Schatten nichts - der Grund ist schon
+       dunkel. Die Tiefe entsteht hier allein ueber die helle Oberkante. */
+    --shadow-glas: none;
+    --shadow-glas-hover: none;
+
+    /* Der primaere Knopf ist hell auf Dunkel; Hover wird heller, Aktiv
+       dunkler - dieselbe Richtung wie am Tag. */
+    --color-navy-hover: #c2cae0;
+    --color-navy-aktiv: #929dbc;
+    --color-knopf: #1a2031;
+    --color-knopf-hover: #252d44;
+    --color-knopf-aktiv: #141926;
+    --color-knopf-text: #f5f6f7;
+    --color-nebenknopf: #1a2031;
+    --color-nebenknopf-hover: #252d44;
+    --color-nebenknopf-text: #f5f6f7;
+    /* Hell auf dunklem Grund, deutlich anders als der Nebenknopf (#1610). */
+    --color-schalter-an: #dfe3ee;
+    --color-schalter-an-text: #141926;
+
+    /* Auf dunklem Grund braucht die Abdunklung mehr Deckkraft, sonst hebt
+       sich der hervorgehobene Bereich des Rundgangs nicht ab. */
+    --color-abdunklung: rgba(0, 0, 0, 0.6);
+    --shadow-schwebend: 0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Raender sind Haarlinien in Beige-Braun 32 Prozent. */
+  * {
+    border-color: var(--color-beige-32);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Die Grundfarbe sitzt auf `html`, nicht auf `body`.
+
+     Der Hintergrund des Body wird auf die Zeichenflaeche des Fensters
+     uebertragen, und die liegt hinter **allem** - auch hinter einer Ebene
+     mit `z-index: -1`. Der Schimmer war damit unsichtbar: er lag korrekt
+     hinter dem Inhalt, aber die Zeichenflaeche lag weiss darueber.
+
+     Auf `html` gesetzt bleibt die Farbe die Zeichenflaeche, und der
+     Schimmer liegt darueber statt darunter. `body` selbst traegt jetzt
+     keinen Hintergrund. */
+  html {
+    background-color: var(--color-grund);
+  }
+
+  body {
+    color: var(--color-text);
+    font-family: var(--font-text);
+    font-size: var(--text-fliess);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-ueberschrift);
+  }
+
+  /* **Keine Versalien mehr.**
+
+     H1 und H2 liefen ueber `text-transform: uppercase`. Gesetzte Versalien
+     lesen sich langsamer - das Auge erkennt Woerter an ihrer Silhouette,
+     und die ist bei Versalien fuer jedes Wort dasselbe Rechteck. Sie waren
+     hier der Ton von Mode- und Immobilien-Prospekt, und der ist nicht
+     gewollt.
+
+     `text-wrap: balance` bricht mehrzeilige Ueberschriften auf gleich lange
+     Zeilen statt eine lange und ein Restwort zu erzeugen. Der Leitfaden
+     fuer modernes CSS empfiehlt es ausdruecklich fuer Ueberschriften - und
+     ebenso ausdruecklich, es NICHT auf alles zu legen, weil es kostet. */
+  h1 {
+    font-size: var(--text-h1);
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+    font-weight: 650;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: 1.4;
+    letter-spacing: -0.008em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  /* Betraege und Flaechen fluchten in Spalten. */
+  .zahlen,
+  input[inputmode="decimal"],
+  input[inputmode="numeric"],
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lesetext {
+    max-width: var(--breite-lesetext);
+  }
+
+  /* Fokus: 2px Navy-Outline mit 2px Abstand. Gilt fuer jedes bedienbare
+     Element und ist Teil der Fertig-Definition. */
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      /* Auch die Verzoegerung, nicht nur die Dauer. Bis ADR 0110 gab es keine
+         Animation mit Versatz, und die Zeile darueber reichte. Der Auftritt
+         einer Seite hat einen: mit `both` haelt ein Element waehrend seiner
+         Verzoegerung den Anfangszustand fest, und der ist hier Deckkraft
+         null. Ohne diese Zeile blieben die Bloecke zwei bis sechs bis zu
+         300ms unsichtbar und sprangen dann nacheinander hervor - fuer wen
+         Bewegung abgestellt ist, waere das schlechter als die Bewegung.
+
+         Negativ und nicht null, damit die Animation schon beim ersten Bild
+         vorbei ist und kein einzelnes Bild den Anfangszustand zeigt. */
+      animation-delay: -1ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Einblenden per Opazitaet: 200ms, dieselbe Kurve. Die eine Bewegung, die
+     das System fuer Erscheinen und Verschwinden vorsieht. Bei reduzierter
+     Bewegung greift die Regel oben und kuerzt sie auf null. */
+  @keyframes einblenden {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  /* `backwards` und nicht `both`: siehe die Begruendung am Auftritt unten.
+     Nach dem Einblenden steht ohnehin die Grundfassung - Deckkraft 1 -, und
+     ein Element ohne nachwirkende Animation ist keine eigene Stapelebene. */
+  .einblenden {
+    animation: einblenden var(--uebergang) var(--kurve) backwards;
+  }
+
+  /* Eine Benachrichtigung fliegt von rechts herein und federt nach, und vom
+     Zeichen geht zweimal ein Ring aus (ADR 0436, wie die Mitteilung der
+     Webseite: hausverwaltung-webseite/style.css, `ping-rein`, `ping-ring`).
+     `--versatz` laesst mehrere nacheinander kommen. Bei reduzierter Bewegung
+     greift die Regel oben: kein Weg, kein Ring, die Karte steht sofort da. */
+  @keyframes ping-rein {
+    0% { opacity: 0; transform: translateX(110%) scale(0.96); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes ping-ring {
+    from { opacity: 0.7; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.9); }
+  }
+  .ping-rein {
+    animation: ping-rein 460ms cubic-bezier(0.2, 1.3, 0.35, 1) var(--versatz, 0ms) backwards;
+  }
+  .ping-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 0.15em solid var(--color-navy);
+    opacity: 0;
+    pointer-events: none;
+    animation: ping-ring 800ms ease-out calc(var(--versatz, 0ms) + 250ms) 2 backwards;
+  }
+
+  /* Der Haken einer Vertragskarte, die eben zuging (ADR 0333, Punkt 3;
+     #934, Notiz 17). Erscheint sofort, waechst kurz auf das 1,6-Fache und
+     setzt sich: 480ms, unter der Sekunde, die Nico vorgegeben hat. Nur die
+     Groesse, nichts verschiebt das Layout. Kein Federn: die
+     Kurve laeuft ohne Ueberschwingen aus, der Gipfel liegt im Ablauf selbst.
+     Bei reduzierter Bewegung steht der Haken gleich in seiner Endgroesse da
+     (Regel in @layer base, und ausdruecklich hier). */
+  @keyframes haken-ploppt {
+    0% { transform: scale(0.6); }
+    35% { transform: scale(1.6); }
+    100% { transform: scale(1); }
+  }
+  .haken-ploppt {
+    animation: haken-ploppt 480ms var(--kurve) backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .haken-ploppt {
+      animation: none !important;
+    }
+  }
+
+  /* Nach „Übernehmen“ in „Alle Rechnungen prüfen“ (#1653, Punkt 1; mit Nico
+     am 2026-11-11): die Rechnung klappt zu ihrer Zeile unter „Erledigt“
+     zusammen und leuchtet kurz gruen, die naechste Karte klappt auf. Alles
+     zusammen unter 0,3 s, damit niemand darauf wartet. Nur Groesse und
+     Deckkraft vom oberen Rand aus, nichts verschiebt das Layout danach.
+
+     Bei reduzierter Bewegung kuerzt die Regel in @layer base die Bewegung
+     auf null. Das Leuchten bleibt, ohne Uebergang: solange die Seite die
+     Zeile als frisch fuehrt (rund 0,7 s), steht sie gruen hinterlegt. */
+  @keyframes zuklappen {
+    from { opacity: 0.4; transform: scaleY(1.8); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes gruen-leuchten {
+    from { background-color: color-mix(in srgb, var(--color-green) 18%, transparent); }
+    to { background-color: transparent; }
+  }
+  @keyframes aufklappen {
+    from { opacity: 0; transform: scaleY(0.92); }
+    to { opacity: 1; transform: none; }
+  }
+  .uebernommen-leuchtet {
+    transform-origin: top;
+    animation:
+      zuklappen 160ms var(--kurve) backwards,
+      gruen-leuchten 280ms ease-out backwards;
+  }
+  .aufklappen {
+    transform-origin: top;
+    animation: aufklappen 200ms var(--kurve) 60ms backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .uebernommen-leuchtet {
+      background-color: color-mix(in srgb, var(--color-green) 12%, transparent);
+    }
+  }
+  /* Dasselbe beim Schalter „Bewegung aus“ in den Einstellungen. */
+  html[data-bewegung="aus"] .uebernommen-leuchtet,
+  html[data-bewegung="aus"] .aufklappen {
+    animation: none !important;
+  }
+  html[data-bewegung="aus"] .uebernommen-leuchtet {
+    background-color: color-mix(in srgb, var(--color-green) 12%, transparent);
+  }
+
+  /* --- Laufanzeige ---------------------------------------------------------
+
+     Ein Ring, der sich dreht, fuer Arbeit, deren Dauer niemand kennt: eine
+     Datei, die gerade hochgeht, ein Blatt, das gerade gelesen wird. Die eine
+     Stelle, an der das Produkt dauerhaft animiert - alles andere erscheint
+     einmal und bleibt dann stehen.
+
+     Bei reduzierter Bewegung steht der Ring still, statt sich unendlich
+     schnell zu drehen: die Regel in @layer base kuerzt jede Dauer auf 0,01ms,
+     und eine Drehung mit `infinite` waere damit ein Flimmern. Deshalb hier
+     ausdruecklich `none` mit hoeherer Spezifitaet. */
+  @keyframes dreht {
+    to { transform: rotate(360deg); }
+  }
+
+  .dreht {
+    animation: dreht 900ms linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dreht {
+      animation: none !important;
+    }
+  }
+
+  /* Der Zug der Leseleiste von der Mitte an den Rand (ADR 0249). Laenger als
+     ein Auftritt: die Scheibe legt den halben Bildschirm zurueck, und der
+     Blick soll ihr folgen koennen. Dieselbe Kurve wie ueberall - schnell
+     los, weich ans Ziel. Bei reduzierter Bewegung startet
+     components/leseleiste.tsx gar keine View Transition. */
+  ::view-transition-group(leseleiste) {
+    animation-duration: 560ms;
+    animation-timing-function: var(--kurve);
+  }
+
+  /* --- Licht im Hintergrund (components/dunkelgrund.tsx) ------------------
+
+     Seit dem 2026-09-30, auf Wunsch Nico: der Schimmer bewegt sich wie Licht
+     unter Wasser. Eine bewusste Ausnahme von "alles erscheint einmal und
+     bleibt dann stehen".
+
+     Der Hof selbst und seine Maske stehen still - sie bestimmen, wo der
+     Schein zum Bildschirmrand hin ausläuft, und dieser Rand soll sich nicht
+     bewegen (erste Fassung trieb den Hof, Nico 2026-09-30: "die Ränder
+     bewegen sich"). Bewegt wird nur, was innerhalb der Maske liegt:
+
+     - Die Streifen pendeln um 45deg Schraege zwischen 37 und 53deg und 8%
+       seitlich, ihre Deckkraft atmet zwischen 35 und 100% des Grundwerts.
+       Dauer und Versatz je Streifen stehen am Baustein.
+     - Vier Lichtflecken treiben langsam durch den Hof, das Flirren an der
+       Wasseroberflaeche.
+
+     Bewegt werden nur `transform` und Deckkraft. Bei reduzierter Bewegung
+     steht das Licht still, wie vorher. */
+  @keyframes schein-pendeln {
+    0%   { transform: skewX(45deg) translateX(0); opacity: 1; }
+    30%  { transform: skewX(37deg) translateX(8%); opacity: 0.35; }
+    65%  { transform: skewX(53deg) translateX(-6%); opacity: 0.85; }
+    100% { transform: skewX(45deg) translateX(0); opacity: 1; }
+  }
+
+  @keyframes schein-flirren {
+    0%   { transform: translate(0, 0) scale(1); }
+    33%  { transform: translate(18vw, 10vh) scale(1.25); }
+    66%  { transform: translate(6vw, 24vh) scale(0.85); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+
+  .schein-streifen {
+    animation: schein-pendeln 20s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .schein-fleck {
+    animation: schein-flirren 26s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .schein-streifen,
+    .schein-fleck {
+      animation: none !important;
+    }
+  }
+
+  /* Der Schalter unter Einstellungen > Darstellung (Nico 2026-10-05): beim
+     Teilen des Bildschirms zerreisst die Bewegung das uebertragene Bild.
+     Gesetzt von components/darstellung-skript.ts. */
+  html[data-bewegung="aus"] .schein-streifen,
+  html[data-bewegung="aus"] .schein-fleck {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  /* --- Das Blatt wird gelesen (components/blattpruefer.tsx, `liest`) -------
+
+     Ein blauer Balken faehrt ueber die Seite auf und ab, solange der Server
+     das Dokument liest - derselbe Balken wie auf der Webseite (`.scan`
+     dort: 3em, nach unten heller werdend, #4F8CD6). Hier faehrt er hin und
+     zurueck, weil das Lesen unterschiedlich lange dauert; der Verlauf ist
+     deshalb in beide Richtungen gleich, mit der hellsten Linie in der
+     Mitte. Eine bewusste Ausnahme von "nie dauerhafte Bewegung": sie zeigt
+     einen laufenden Vorgang und endet mit ihm (Nico 2026-10-16). Bei
+     reduzierter Bewegung und bei "Bewegung im Hintergrund: Still" steht er
+     nicht da. */
+  @keyframes blatt-abtasten {
+    0%   { top: -8%; }
+    100% { top: 100%; }
+  }
+  .blatt-abtaster {
+    height: 8%;
+    background: linear-gradient(
+      to bottom,
+      rgba(79, 140, 214, 0) 0%,
+      rgba(79, 140, 214, 0.22) 38%,
+      rgba(79, 140, 214, 0.8) 50%,
+      rgba(79, 140, 214, 0.22) 62%,
+      rgba(79, 140, 214, 0) 100%
+    );
+    box-shadow: 0 0 24px 4px rgba(79, 140, 214, 0.18);
+    animation: blatt-abtasten 2600ms cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blatt-abtaster { display: none; }
+  }
+  html[data-bewegung="aus"] .blatt-abtaster { display: none; }
+
+  /* --- Die Leiste der Warteseite (components/warteseite.tsx) ---------------
+
+     Seit ADR 0503 laeuft er auch im Zaehler unter „Objekt anlegen“
+     (components/objekt-aus-unterlagen.tsx), dort nur ueber den gefuellten
+     Teil des Balkens.
+
+     Ein Lichtstreifen in derselben Farbe wie `.blatt-abtaster` laeuft ueber
+     die ganze Leiste von links nach rechts, gefuellt oder nicht, solange die
+     Warteseite steht. Der Balken springt nur, wenn ein Blatt fertig ist; der
+     Streifen zeigt dazwischen, dass weiter gelesen wird (Nico 2026-10-16).
+     Dieselbe Ausnahme von "nie dauerhafte Bewegung" wie beim Blatt: sie
+     endet mit dem Vorgang. Bewegt wird `transform`. */
+  @keyframes leiste-abtasten {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(400%); }
+  }
+  .leiste-abtaster {
+    background: linear-gradient(
+      to right,
+      rgba(79, 140, 214, 0) 0%,
+      rgba(79, 140, 214, 0.35) 35%,
+      rgba(190, 215, 245, 0.95) 50%,
+      rgba(79, 140, 214, 0.35) 65%,
+      rgba(79, 140, 214, 0) 100%
+    );
+    box-shadow: 0 0 12px 2px rgba(79, 140, 214, 0.25);
+    animation: leiste-abtasten 1800ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leiste-abtaster { display: none; }
+  }
+  html[data-bewegung="aus"] .leiste-abtaster { display: none; }
+
+  /* Der Punkt am Dokument, das gerade gelesen wird (Warteseite, Entwurf A,
+     Nico 2026-10-28; #1321, Notiz 4: es soll nicht aussehen, als stuende das
+     System). Dieselbe Ausnahme wie der Streifen: er endet mit dem Lesen.
+     Ohne Bewegung bleibt der Punkt still stehen. */
+  @keyframes warte-pulsieren {
+    0%, 100% { opacity: 0.35; transform: scale(0.8); }
+    50%      { opacity: 1;    transform: scale(1.15); }
+  }
+  .warte-puls { animation: warte-pulsieren 1200ms ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .warte-puls { animation: none; }
+  }
+  html[data-bewegung="aus"] .warte-puls { animation: none; }
+
+  /* --- Willkommen (components/willkommen.tsx) -----------------------------
+
+     Der einmalige Aufbau nach der Einrichtung, Nico 2026-09-30. Langsamer
+     als alles andere im Produkt, weil er genau einmal laeuft und angesehen
+     werden will - beim Vorbild Dia war der Einwand, es gehe zu schnell.
+     Alle Teile stehen mit `both` im Anfangszustand, bis ihre Verzoegerung
+     abgelaufen ist. Bei reduzierter Bewegung kuerzt die Regel in @layer base
+     Dauer und Verzoegerung, und alles steht sofort da. */
+  @keyframes willkommen-vorhang {
+    from { opacity: 1; }
+    to { opacity: 0; visibility: hidden; }
+  }
+  @keyframes willkommen-leuchten {
+    from { opacity: 0; transform: translateY(35%) scaleY(0.6); }
+    to { opacity: 1; transform: translateY(0) scaleY(1); }
+  }
+  @keyframes willkommen-zeichen {
+    from { opacity: 0; filter: blur(16px); transform: scale(0.92); }
+    to { opacity: 1; filter: blur(0); transform: scale(1); }
+  }
+  @keyframes willkommen-steigen {
+    from { opacity: 0; filter: blur(8px); transform: translateY(28vh); }
+    60% { opacity: 1; filter: blur(0); }
+    to { opacity: 1; filter: blur(0); transform: translateY(0); }
+  }
+  /* Der Farbverlauf ueber dem Gruss: ein Band in drei Dritteln - Schrift,
+     Farben, durchsichtig -, von dem immer eines zu sehen ist. Es laeuft von
+     durchsichtig ueber die Farben zur Schrift und bleibt dort stehen. */
+  @keyframes willkommen-band {
+    from { background-position-x: 100%; }
+    to { background-position-x: 0%; }
+  }
+  @keyframes willkommen-auftauchen {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .willkommen-vorhang {
+    animation: willkommen-vorhang 1800ms cubic-bezier(0.4, 0, 0.2, 1) 800ms both;
+  }
+  /* "Kurze Tour": der Willkommensbildschirm geht ins Schwarz, aus dem sich
+     auf dem Start die Tour aufbaut (`.tour-vorhang`). */
+  @keyframes willkommen-abgang {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .willkommen-abgang {
+    animation: willkommen-abgang 700ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  /* Nach der Tour: die Zentrale kommt aus dem Schwarz (components/aufblende.tsx).
+     Kurz schwarz stehen, dann in 1200ms hell. */
+  .zentrale-aufblende {
+    animation: willkommen-vorhang 1200ms cubic-bezier(0.4, 0, 0.2, 1) 400ms both;
+  }
+  /* Das Leuchten vom Boden: die fuenf Farben des Scheins als weiche Wolken
+     nebeneinander, in der Mitte am hoechsten. */
+  .willkommen-leuchten {
+    transform-origin: 50% 100%;
+    background:
+      radial-gradient(40% 60% at 50% 100%, color-mix(in srgb, var(--schein-fleck-1) 55%, transparent) 0%, transparent 70%),
+      radial-gradient(30% 45% at 28% 100%, color-mix(in srgb, var(--schein-fleck-3) 45%, transparent) 0%, transparent 70%),
+      radial-gradient(30% 45% at 72% 100%, color-mix(in srgb, var(--schein-fleck-2) 45%, transparent) 0%, transparent 70%),
+      radial-gradient(22% 30% at 12% 100%, color-mix(in srgb, var(--schein-fleck-4) 40%, transparent) 0%, transparent 70%),
+      radial-gradient(22% 30% at 88% 100%, color-mix(in srgb, var(--schein-fleck-4) 40%, transparent) 0%, transparent 70%);
+    filter: blur(24px);
+    animation: willkommen-leuchten 2000ms var(--kurve) 800ms both;
+  }
+  .willkommen-zeichen {
+    animation: willkommen-zeichen 1200ms var(--kurve) 1600ms both;
+  }
+  .willkommen-gruss {
+    color: transparent;
+    background-image: linear-gradient(
+      to right,
+      var(--color-text) 0%, var(--color-text) 33.33%,
+      var(--schein-fleck-1) 40%, var(--schein-fleck-3) 46%, var(--schein-fleck-4) 52%, var(--schein-fleck-2) 58%,
+      transparent 66.67%, transparent 100%
+    );
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation:
+      willkommen-steigen 1600ms var(--kurve) 2200ms both,
+      willkommen-band 1400ms cubic-bezier(0.45, 0, 0.55, 1) 2600ms both;
+  }
+  .willkommen-zeile {
+    animation: willkommen-auftauchen 800ms var(--kurve) 3800ms both;
+  }
+  .willkommen-wahl {
+    animation: willkommen-auftauchen 800ms var(--kurve) 4400ms both;
+  }
+
+  /* --- Tagesgruss (components/tagesgruss.tsx) ---------------------------
+
+     Dieselbe Folge wie das Willkommen, kuerzer, weil er jeden Tag kommt:
+     Vorhang ab 0,3 s, Gruss ab 0,9 s, Datum 2,6 s, Ausgabe 3,2 s. Die
+     Eintraege und der Knopf tragen ihre Verzoegerung am Baustein.
+
+     **Bewusst schlichter als das Willkommen** (Nico 2026-10-01, "ultra
+     buggy"): kein eigener Schein, kein verwischtes Leuchten, und der Gruss
+     steigt ohne Unschaerfe. Text mit Farbverlauf (`background-clip: text`)
+     unter einem `filter` und zwei uebereinanderliegende Scheine haben in
+     Chrome harte Kanten und einen unsichtbaren Gruss gemalt. Der Schein ist
+     der der Anwendung; die Seite davor ist ausgeblendet (unten,
+     `data-tagesgruss`) und blendet beim Schliessen in 700 ms wieder ein,
+     waehrend der Gruss ausblendet - so leitet er auf den Start ueber. */
+  @keyframes tagesgruss-steigen {
+    from { opacity: 0; transform: translateY(6vh); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes tagesgruss-gehen {
+    to { opacity: 0; }
+  }
+  .tagesgruss-vorhang {
+    animation: willkommen-vorhang 1200ms cubic-bezier(0.4, 0, 0.2, 1) 300ms both;
+  }
+  .tagesgruss-gruss {
+    color: transparent;
+    background-image: linear-gradient(
+      to right,
+      var(--color-text) 0%, var(--color-text) 33.33%,
+      var(--schein-fleck-1) 40%, var(--schein-fleck-3) 46%, var(--schein-fleck-4) 52%, var(--schein-fleck-2) 58%,
+      transparent 66.67%, transparent 100%
+    );
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation:
+      tagesgruss-steigen 1400ms var(--kurve) 900ms both,
+      willkommen-band 1400ms cubic-bezier(0.45, 0, 0.55, 1) 1100ms both;
+  }
+  /* Unterlaengen (g, j, p, y) brauchen Platz unter der Zeile: Schrift mit
+     Farbverlauf (`background-clip: text`) zeigt nur, was innerhalb des
+     Kastens liegt, und bei einer Zeilenhoehe von 1,05 ragt das g von
+     „Tag" darueber hinaus - es war unten abgeschnitten (Nico 2026-10-01).
+     Der Innenabstand unten gibt den Platz, der negative Aussenabstand nimmt
+     ihn der Anordnung wieder; oben bleibt der Abstand der Seite (`mt-a5`). Gilt auch fuer den Gruss des Willkommens, falls
+     ein Vorname eine Unterlaenge hat. */
+  .tagesgruss-gruss,
+  .willkommen-gruss {
+    padding-bottom: 0.2em;
+    margin-bottom: -0.2em;
+  }
+  .tagesgruss-datum {
+    animation: willkommen-auftauchen 800ms var(--kurve) 2600ms both;
+  }
+  .tagesgruss-ausgabe {
+    animation: willkommen-auftauchen 800ms var(--kurve) 3200ms both;
+  }
+  .tagesgruss-eintrag {
+    animation: willkommen-auftauchen 600ms var(--kurve) both;
+  }
+  .tagesgruss-geht {
+    animation: tagesgruss-gehen 600ms var(--kurve-hinaus) forwards;
+  }
+
+  /* Die uebernommene Rechnung fliegt zur Mitteilung oben rechts (ADR 0505,
+     #1724): 220 ms, nur Lage, Groesse und Deckkraft, mit der Kurve, die
+     losziehen laesst. Ziel setzt components/flug.ts in --flug-x/--flug-y.
+     Bei reduzierter Bewegung entsteht das Abbild gar nicht. */
+  @keyframes zur-mitteilung {
+    to { transform: translate(var(--flug-x), var(--flug-y)) scale(0.12); opacity: 0; }
+  }
+  .fliegt-zur-mitteilung {
+    transform-origin: top right;
+    animation: zur-mitteilung 220ms var(--kurve-hinaus) forwards;
+  }
+
+  /* Ein Streifen, der durch einen Balken laeuft: die unbestimmte Form des
+     Fortschrittsbalkens. Sie steht, wo der Anteil nicht bekannt ist - waehrend
+     der Server eine hochgeladene Datei ablegt (components/upload.tsx,
+     Issue #212). Ein gefuellter Balken waere dort eine Behauptung.
+
+     Der Streifen ist ein Drittel breit und laeuft von links ausserhalb nach
+     rechts ausserhalb; der Balken selbst schneidet ab. Bewegt wird `transform`
+     und nicht `left`, damit nichts neu gesetzt wird.
+
+     Bei abgeschalteter Bewegung steht der Streifen still - dann ist er ein
+     Drittel gefuellter Balken und behauptet damit weniger als ein voller. */
+  @keyframes laeuft {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+  }
+
+  .laeuft {
+    animation: laeuft 1200ms var(--kurve) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .laeuft {
+      animation: none !important;
+    }
+  }
+
+  /* --- Auftritt einer Seite ------------------------------------------------
+
+     Die obersten Bloecke steigen um --auftritt-weg von unten an ihren Platz,
+     nacheinander im Takt von --auftritt-takt. → ADR 0110
+
+     Nur Opazitaet und Verschiebung: beides laeuft auf der Grafikkarte und
+     erzwingt kein neues Layout. Wer hier Hoehe oder Abstand animiert, erzeugt
+     genau das Ruckeln, das die Bewegung vermeiden soll.
+
+     Die Klasse sitzt auf dem Behaelter, bewegt werden seine DIREKTEN Kinder -
+     also die obersten Bloecke einer Seite. Tabellenzeilen liegen tiefer und
+     bleiben damit von allein aussen vor.
+
+     Bei reduzierter Bewegung entfaellt der Auftritt. Das kuerzt die Regel in
+     @layer base, und sie kuerzt seit dem 2026-09-17 nicht nur die Dauer,
+     sondern auch die Verzoegerung - ohne diese Ergaenzung blieben die
+     versetzten Bloecke unsichtbar stehen. Wer hier eine weitere Animation mit
+     Versatz anlegt, ist damit von allein abgedeckt. */
+  @keyframes auftritt {
+    from {
+      opacity: 0;
+      transform: translateY(var(--auftritt-weg));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* `backwards` und nicht `both`, seit dem 2026-09-20.
+
+     `backwards` haelt den Anfangszustand waehrend der Verzoegerung fest -
+     dafuer war der Fuellmodus da, sonst blitzten die versetzten Bloecke auf.
+     `both` hielt zusaetzlich den Endzustand fest, und genau das war der
+     Fehler: eine Animation, die eine Verschiebung enthaelt, macht ihr Element
+     zur eigenen Stapelebene, solange sie laeuft ODER nachwirkt. Mit `both`
+     wirkte sie ewig nach, und damit war jeder Block einer Seite eine eigene
+     Ebene. Geschwister-Ebenen zeichnet der Browser in der Reihenfolge des
+     Markups - der Erklaertext hinter dem Info-Knopf der Ueberschrift (ADR
+     0135, z-index --ebene-schwebend) lag deshalb HINTER der Teilschrittzeile
+     und der Karte darunter, so hoch seine Zahl auch war. Rueckmeldung des
+     Projektinhabers.
+
+     Ohne Nachwirkung gilt nach dem Auftritt wieder die Grundfassung, und die
+     ist genau der Endzustand der Bewegung: Deckkraft 1, keine Verschiebung.
+     Zu sehen ist also kein Unterschied - ausser dass der Erklaertext jetzt
+     oben liegt. */
+  .auftritt > * {
+    animation: auftritt var(--auftritt-dauer) var(--kurve) backwards;
+  }
+
+  /* Fuenf Versaetze, danach laufen alle gleichzeitig. Ohne die Deckelung
+     liefe eine Seite mit zwanzig Bloecken fast eine Sekunde, und das wirkt
+     nicht lebendig, sondern langsam. */
+  .auftritt > *:nth-child(2) { animation-delay: calc(var(--auftritt-takt) * 1); }
+  .auftritt > *:nth-child(3) { animation-delay: calc(var(--auftritt-takt) * 2); }
+  .auftritt > *:nth-child(4) { animation-delay: calc(var(--auftritt-takt) * 3); }
+  .auftritt > *:nth-child(5) { animation-delay: calc(var(--auftritt-takt) * 4); }
+  .auftritt > *:nth-child(n + 6) { animation-delay: calc(var(--auftritt-takt) * 5); }
+
+  /* Die Einrichtung tritt langsamer und von weiter unten auf, seit dem
+     2026-09-24 (Wunsch des Projektinhabers: „alles langsam von unten nach
+     oben"). Nur die drei Werte, die Bewegung selbst bleibt dieselbe.
+
+     Seit dem 2026-10-30 kuerzer (Lasse, Sitzung Schnelligkeit vor dem
+     Testnutzer-Start, ADR 0443): bis dahin 700ms, 32px und 120ms Takt, also
+     1,3 s, bis der letzte Block stand, bei jedem Schritt. NN/g nennt 100 bis
+     500 ms fuer Bewegungen der Oberflaeche, darueber bremsen sie. Jetzt
+     380ms plus fuenf Versaetze zu 30ms, gut 0,5 s; immer noch langsamer und
+     von weiter unten als in der Anwendung (260ms, 10px). */
+  .auftritt-langsam {
+    --auftritt-dauer: 380ms;
+    --auftritt-weg: 24px;
+    --auftritt-takt: 30ms;
+  }
+
+  /* --- Eine Karte fliegt, die naechste kommt --------------------------------
+
+     Die Luecken auf dem Abschluss (components/lueckenkarten.tsx): bestaetigt
+     fliegt die Karte nach links aus dem Fenster, die naechste von rechts in
+     die Mitte. Um die volle Fensterbreite und nicht um ein paar Pixel - sie
+     soll wirklich gehen und nicht zur Seite ruecken. Nur Verschiebung und
+     Deckkraft, wie beim Auftritt: beides laeuft auf der Grafikkarte.
+
+     Herein mit `backwards`, aus demselben Grund wie beim Auftritt: nach dem
+     Flug gilt wieder die Grundfassung, und die Karte ist keine eigene
+     Stapelebene mehr. Hinaus mit `forwards`: zwischen dem Ende des Flugs und
+     dem Tausch der Karte darf sie nicht noch einmal in der Mitte aufblitzen.
+
+     Bei reduzierter Bewegung kuerzt die Regel in @layer base beide auf
+     0,01 ms. Sie enden trotzdem, und am Ende haengt der Tausch - er faellt
+     also nicht aus, er springt nur. */
+  @keyframes karte-herein {
+    from {
+      opacity: 0;
+      transform: translateX(100vw);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes karte-hinaus {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-100vw);
+    }
+  }
+
+  .karte-herein {
+    animation: karte-herein var(--auftritt-dauer) var(--kurve) backwards;
+  }
+
+  .karte-hinaus {
+    animation: karte-hinaus var(--auftritt-dauer) var(--kurve-hinaus) forwards;
+  }
+
+  /* --- Tour ----------------------------------------------------------------
+
+     Seit dem 2026-10-01 bewegt sich die Tour, damit sie nicht wie eine Folge
+     von Standbildern wirkt (Projektinhaber, ADR 0248). Alles einmal je Schritt
+     und nichts davon dauerhaft - "Es gibt keine Dauerbewegung" gilt auch hier.
+
+     Die Karte kommt aus der Richtung, in die man geht: vorwaerts von rechts,
+     zurueck von links. `--tour-richtung` setzt die Komponente (1 oder -1).
+     Weg und Dauer wie beim Auftritt einer Seite, damit beides dieselbe Sprache
+     spricht. Titel und Text folgen um einen Takt versetzt, so liest sich der
+     Wechsel als Umblaettern und nicht als Aufblitzen.
+
+     Der Lichtring ist die eine Stelle, an der etwas waechst statt sich zu
+     verschieben: er loest sich vom Rahmen um das Ziel, wird um 6 % groesser
+     und vergeht. Er ist ein Zeiger, kein Element, das seinen Platz aendert -
+     der Rahmen darunter steht still. Bei reduzierter Bewegung ist er vom
+     ersten Bild an vergangen (`both`).
+
+     Der Fortschrittsbalken waechst vom vorigen Stand aus
+     (`--tour-fortschritt-von`), gestaucht und nicht verbreitert. */
+  @keyframes tour-karte {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--tour-richtung, 1) * 24px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tour-inhalt {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--tour-richtung, 1) * 12px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tour-rahmen {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes tour-ring {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes tour-fortschritt {
+    from { transform: scaleX(var(--tour-fortschritt-von, 0)); }
+  }
+
+  /* Kommt die Tour vom Willkommensbildschirm, liegt ueber allem erst
+     Schwarz, das sich langsam hebt - derselbe Vorhang wie beim Willkommen,
+     mit derselben Kurve. Karte, Rahmen und Ring warten um `--tour-verzug`,
+     bis er halb oben ist; sonst liefen sie unsichtbar unter ihm ab. */
+  .tour-vorhang {
+    animation: willkommen-vorhang 1800ms cubic-bezier(0.4, 0, 0.2, 1) 300ms both;
+  }
+
+  .tour-karte {
+    animation: tour-karte var(--auftritt-dauer) var(--kurve) var(--tour-verzug, 0ms) backwards;
+  }
+
+  .tour-karte .tour-inhalt {
+    animation: tour-inhalt var(--auftritt-dauer) var(--kurve) backwards;
+    animation-delay: calc(var(--tour-verzug, 0ms) + var(--auftritt-takt) * 2);
+  }
+
+  .tour-karte .tour-inhalt-2 {
+    animation-delay: calc(var(--tour-verzug, 0ms) + var(--auftritt-takt) * 3);
+  }
+
+  /* Nur der Rahmen blendet auf, nicht die Abdunklung: die steht waehrend der
+     Suche schon als Flaeche, und ein Aufblenden der Baender liesse die Seite
+     kurz hell aufblitzen. */
+  .tour-licht .tour-rahmen {
+    animation: tour-rahmen var(--auftritt-dauer) var(--kurve) var(--tour-verzug, 0ms) backwards;
+  }
+
+  .tour-ring {
+    animation: tour-ring 900ms var(--kurve) calc(var(--tour-verzug, 0ms) + 120ms) both;
+  }
+
+  /* Der Auftakt vor der Tour (components/tour/rundgang.tsx): der Satz
+     steigt ab 1,6 s, das Farbband laeuft ab 1,8 s, die Zeile kommt ab 3,2 s.
+     Er steht bis 8,8 s zum Lesen - die erste Fassung blendete nach drei
+     Sekunden aus (Projektinhaber, 2026-10-01) - und vergeht dann in 1,2 s.
+
+     Waehrend er vergeht, baut sich darunter der erste Schritt auf, langsamer
+     als sonst: die Abdunklung in 1,4 s, Rahmen und Karte 0,4 s spaeter
+     (`--tour-verzug`) in 1 s und 0,7 s. Die 8,8 s zaehlt ein Zeitgeber in
+     der Komponente, der dann `tour-auftakt-geht` setzt. Vorher kam die Seite erst nach dem
+     Auftakt, und der Schritt sprang hinein ("sonst sieht es buggy aus"). */
+  @keyframes tour-auftakt-gehen {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes tour-auftakt-kommt {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .tour-auftakt-geht {
+    animation: tour-auftakt-gehen 1200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  .tour-auftakt-licht {
+    animation: tour-auftakt-kommt 1400ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+  /* Der Wechsel auf eine andere Seite: ins Schwarz in 350 ms, solange die
+     neue Seite laedt, und heraus in 800 ms, wenn ihr Ziel ruhig steht - mit
+     der Kurve des Willkommens-Vorhangs. Darunter blenden Rahmen und Karte des
+     neuen Schritts wie gewohnt auf. */
+  .tour-wechsel-an {
+    animation: tour-auftakt-kommt 350ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .tour-wechsel-geht {
+    animation: tour-auftakt-gehen 800ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .tour-nach-auftakt .tour-licht .tour-rahmen {
+    animation-duration: 1000ms;
+  }
+  .tour-nach-auftakt .tour-karte {
+    animation-duration: 700ms;
+  }
+  .tour-auftakt-satz {
+    color: transparent;
+    background-image: linear-gradient(
+      to right,
+      var(--color-text) 0%, var(--color-text) 33.33%,
+      var(--schein-fleck-1) 40%, var(--schein-fleck-3) 46%, var(--schein-fleck-4) 52%, var(--schein-fleck-2) 58%,
+      transparent 66.67%, transparent 100%
+    );
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    padding-bottom: 0.2em;
+    margin-bottom: -0.2em;
+    animation:
+      tagesgruss-steigen 1400ms var(--kurve) 1600ms both,
+      willkommen-band 1400ms cubic-bezier(0.45, 0, 0.55, 1) 1800ms both;
+  }
+  .tour-auftakt-zeile {
+    animation: willkommen-auftauchen 800ms var(--kurve) 3200ms both;
+  }
+
+  .tour-fortschritt {
+    animation: tour-fortschritt 500ms var(--kurve) backwards;
+  }
+
+  /* Ein Auftritt im Auftritt bewegt nur die innere Ebene.
+
+     Steht ein Behaelter mit `auftritt` selbst in einem `auftritt`, wuerde er
+     zweimal steigen: einmal als Block seines Elternteils und einmal ueber
+     seine eigenen Kinder. Acht Pixel plus acht Pixel sind sechzehn, und die
+     Bewegung liefe doppelt so lang. Die aeussere Ebene tritt deshalb zurueck
+     und ueberlaesst dem inneren Behaelter seine Kinder.
+
+     Der Fall entsteht im Abrechnungslauf: sein Layout liegt innerhalb der
+     Anwendung, und beide Ebenen tragen die Klasse.
+
+     Die Regel steht NACH den Regeln oben, damit sie bei gleicher Spezifitaet
+     gewinnt, und ist auf `.auftritt > ` gemuenzt, damit die nth-child-Regeln
+     sie nicht ueberstimmen.
+
+     Bis zum 2026-09-18 stand hier `.auftritt > .auftritt-aus`, der
+     Ausschalter fuer die Ablaeufe. Er ist mit ADR 0116 entfallen: es gibt
+     keinen Ablauf mehr, der den Auftritt nicht hat. */
+  .auftritt > .auftritt {
+    animation: none;
+  }
+
+  /* Ein Uebergang fuer alle Bedienelemente.
+
+     Die Reihenfolge der Dauern folgt der Reihenfolge der Eigenschaften:
+     Farbe und Rahmen laufen in 200ms, das Zusammenziehen beim Klick in
+     150ms. Das Designsystem nennt beide Werte getrennt, deshalb stehen sie
+     hier auch getrennt und nicht gemittelt. */
+  .uebergang-bedien {
+    transition-property: background-color, color, border-color, box-shadow,
+      opacity, transform;
+    transition-timing-function: var(--kurve);
+    transition-duration: var(--uebergang), var(--uebergang), var(--uebergang),
+      var(--uebergang), var(--uebergang), var(--uebergang-druck);
+  }
+
+  /* --- Der Schimmer hinter dem Glas -------------------------------------
+
+     Drei Farbwolken auf der Grundflaeche, fest im Fenster stehend. Sie
+     scrollen nicht mit: eine Milchglasscheibe zeigt, was hinter ihr liegt,
+     und hinter ihr liegt das Fenster, nicht das Dokument.
+
+     `pointer-events: none`, weil die Ebene ueber nichts liegt, was bedient
+     wird - sie liegt darunter (`z-index: -1`) und darf trotzdem keinen
+     Klick abfangen, falls eine Karte einmal transparent wird.
+
+     Die Wolken sind gross und weich. Kleine, harte Farbflecken wuerden beim
+     Verwischen zu erkennbaren Blasen; grosse Verlaeufe geben dem Glas einen
+     Farbverlauf, aber kein Muster. */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    /* Ein breites Leuchten oben, leicht aus der Mitte, und eine kuehle
+       Aufhellung unten rechts als Gegengewicht. Mehr nicht.
+
+       Es wandert nicht mehr. Die Wanderung war die Bewegung, die du
+       "schlecht" genannt hast: sie lief dauerhaft, hatte keinen Anlass und
+       machte das Bild unruhig, ohne dass man haette sagen koennen wovon.
+       Ein Leuchten, das steht, wirkt teurer als eines, das kriecht. */
+    /* Drei Wolken statt zwei, und die mittlere liegt hinter dem Inhalt.
+
+       Bis zum 2026-09-21 sass das Leuchten oben und die kuehle Aufhellung
+       unten rechts - dazwischen, also genau dort, wo die Karten stehen, war
+       der Grund fast schwarz. Eine Scheibe vor Schwarz hat nichts
+       aufzunehmen. Die dritte Wolke gibt dem mittleren Drittel Farbe, ohne
+       den Aufbau zu aendern. */
+    /* Entwurf Revolut-Richtung: der Grund ist flach. */
+    display: none;
+  }
+
+
+  /* Der Hintergrund der dunklen Darstellung (components/dunkelgrund.tsx).
+     In der hellen Darstellung steht er nicht. */
+
+  .glas {
+    background-color: var(--glas-flaeche);
+    background-image: var(--glas-glanz);
+    /* Der Rahmen kommt aus der Glaskante und nicht aus dem allgemeinen
+       Rahmenton: eine Scheibe wird von ihrem eigenen Lichtrand begrenzt. */
+    border: 1px solid var(--glas-kante);
+    /* **Der Lichtsaum liegt im Schatten, nicht daneben.**
+
+       `inset` als erste Lage: ein heller Strich innen oben, ein dunkler
+       innen unten. Das ist die Dicke der Scheibe - Licht faellt von oben
+       ein, die obere Innenkante leuchtet, die untere liegt im Eigenschatten.
+       Zusammen mit dem Rahmen aussen entsteht der Eindruck einer Platte, die
+       ueber dem Grund liegt, statt einer getoenten Flaeche darin.
+
+       Er steht hier und nicht mehr als `::before`: ein Pseudo-Element traegt
+       nur eine Kante, und bei 20px Radius laeuft eine gerade Linie sichtbar
+       in die Rundung. `inset`-Schatten folgen der Rundung von selbst. */
+    box-shadow:
+      inset 0 1px 0 var(--glas-saum),
+      inset 0 -1px 0 var(--glas-saum-unten),
+      var(--shadow-glas);
+    transition:
+      box-shadow var(--uebergang) var(--kurve),
+      border-color var(--uebergang) var(--kurve);
+    /* Seit dem 2026-09-30 steht der Weichzeichner doch hier, als ganzer Wert
+       aus `--glas-filter` (siehe dort, warum nicht als `blur(var())`). Ob er
+       im Browser ankommt, ist nach dem Bauen am berechneten Stil geprueft,
+       nicht am Quelltext - aus genau dem Grund, den der Absatz unten nennt. */
+    -webkit-backdrop-filter: var(--glas-filter);
+    backdrop-filter: var(--glas-filter);
+    /* **Der Weichzeichner steht NICHT hier, sondern als
+       `backdrop-blur-xl backdrop-saturate-150` an den Bausteinen.**
+
+       Hier von Hand geschrieben kam er nie im Browser an. Lightning CSS,
+       der Compiler hinter Tailwind 4, hat aus den beiden Zeilen
+       (`backdrop-filter` und `-webkit-backdrop-filter`) nur die
+       praefixierte behalten und die unpraefixierte verworfen - und die
+       praefixierte allein greift nicht. Im Browser stand `none`, waehrend
+       die Zeile im Quelltext sauber dastand.
+
+       Tailwinds eigene Utilities setzen stattdessen `--tw-backdrop-*` und
+       bringen die Regel mit, die daraus `backdrop-filter` zusammensetzt.
+       Das ist der Weg, den der Compiler kennt.
+
+       Der Preis: die Weite des Weichzeichners steht an den Bausteinen und
+       nicht bei den uebrigen Glaswerten. Wer sie aendert, aendert sie an
+       jedem Traeger - heute `schale.tsx` und `hauptnavigation.tsx`. */
+    /* **Kein `contain` hier.** Bis zum 2026-09-21 stand hier
+       `contain: layout style paint`, auf Empfehlung des CSS-Leitfadens, um
+       die Neuberechnung des Weichzeichners auf die Karte zu begrenzen.
+
+       Der Preis war zu hoch: `paint` beschneidet Kinder an der Kartenkante.
+       Ein Infotext, der unten aus einer kleinen Karte herausragt, wird damit
+       abgeschnitten - und `layout` macht die Karte zusaetzlich zum
+       Stapelkontext, sodass kein z-index von innen mehr herauskommt.
+
+       Eine Karte, die ihre eigenen Erklaertexte abschneidet, ist schneller
+       und kaputt. */
+    /* **Eine eigene Ebene fuer den Weichzeichner.** Seit dem 2026-09-24:
+       Beim Zeigen auf die Navigationsleiste erschien in einer Objektkarte
+       zeitweise ein hellerer senkrechter Streifen. Das Bild eines Browsers
+       mit `backdrop-filter` wird in Kacheln neu gemalt; aendert sich
+       daneben etwas (die Toenung eines Navigationspunkts), wird nur ein Teil
+       des Weichzeichners erneuert, und die Naht bleibt stehen.
+       `will-change` legt jede Scheibe auf eine eigene Ebene, die als Ganzes
+       neu gemalt wird. Einen neuen Stapelkontext erzeugt das nicht - den
+       macht `backdrop-filter` ohnehin schon -, also bleibt der Grund fuer
+       „Kein contain" oben unberuehrt. */
+  }
+
+  /* Die Oberkante stand bis zum 2026-09-21 hier als `.glas::before` - ein
+     waagerechter Verlauf, der an beiden Seiten auslief. Sie ist in den
+     `inset`-Schatten der Regel darueber gewandert: bei 20px Radius lief die
+     gerade Linie sichtbar in die Rundung hinein, ein Innenschatten folgt ihr
+     von selbst. Die Regel ist ersatzlos entfallen, nicht nur leer gemacht. */
+
+  /* Ohne `backdrop-filter` gibt es kein Glas, sondern eine milchige Flaeche
+     ohne Tiefe - und darunter waere der Schimmer ungefiltert zu sehen. In
+     dem Fall wird die Scheibe undurchsichtig. Das ist kein Notbehelf,
+     sondern genau die Karte, die vorher da war.
+
+     Die Abfrage steht als `not`, weil das die einzige Richtung ist, in der
+     sie auch dann greift, wenn nur die praefixierte Form unterstuetzt
+     wird. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glas {
+      background-color: var(--color-grund);
+    }
+  }
+
+  /* Wer in den Bedienungshilfen "Transparenz reduzieren" eingeschaltet hat,
+     bekommt die deckende Karte, die vor dem 2026-09-30 da war. */
+  @media (prefers-reduced-transparency: reduce) {
+    .glas {
+      background-color: var(--color-grund);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* **Eine Scheibe, die ueber wechselndem Inhalt schwebt, deckt.**
+
+     `.glas` darf durchscheinen, solange hinter ihm der Seitengrund liegt.
+     Eine Meldung, die mit `fixed` ueber der Seite liegt, weiss aber nicht,
+     was gerade unter ihr steht - und am 2026-09-22 stand unter der
+     Leseleiste die weisse Seite eines Mietvertrags. Im Dunkelmodus wurde der
+     Grund hinter der Scheibe damit weiss, und die helle Schrift verschwand
+     (Issue #335). ADR 0153 sagt es selbst: eine Milchglasscheibe vor einer
+     weissen Wand ist wieder eine weisse Wand.
+
+     Diese Klasse gibt der Scheibe den Grund der schwebenden Ebenen, der fuer
+     genau diesen Fall gebaut ist. Zwei Klassen statt einer, damit sie
+     `.glas` sicher schlaegt, gleich in welcher Reihenfolge die Regeln im
+     Ergebnis stehen. Kante, Saum und Schatten bleiben die des Glases. */
+  .glas.glas-deckt {
+    background-color: var(--glas-schwebend);
+  }
+
+  /* --- Markierter Wert ---------------------------------------------------
+
+     Eine Angabe, die einen Blick verdient: der Wert selbst ist hinterlegt
+     und unterstrichen, wie mit dem Textmarker (Variante B, Nico
+     2026-10-01). Kein Dreieck und kein zweiter Satz darunter mehr; der Grund
+     („unsicher gelesen", „ungewöhnlich") steht beim Zeigen auf den Wert und
+     fuer Vorlesehilfen als unsichtbarer Text daneben. Die Unterstreichung
+     ist die Form, die ohne Farbe bleibt. Umbricht der Wert, setzt sich die
+     Markierung auf jeder Zeile fort (`box-decoration-break`). */
+  .markiert {
+    position: relative;
+    padding: 1px 6px;
+    margin: -1px -6px;
+    border-radius: 6px;
+    background-color: var(--markierung-flaeche);
+    box-shadow: inset 0 -2px 0 var(--markierung);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    cursor: help;
+  }
+  .markiert[data-grund]:hover::after {
+    content: attr(data-grund);
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: var(--ebene-schwebend);
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--color-beige-32);
+    background-color: var(--glas-schwebend);
+    color: var(--markierung-text);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    box-shadow: var(--shadow-schwebend);
+    pointer-events: none;
+  }
+  /* **Eine Karte mit offenem Erklaertext liegt ueber ihren Nachbarn.**
+     Seit die Karten wieder Glas sind (ADR 0238), ist jede mit ihrem
+     Weichzeichner eine eigene Stapelebene. Ein Erklaertext, der unten aus
+     der Karte ragt, lag damit unter der naechsten Karte, gleich welchen
+     z-index er selbst traegt (Nico 2026-10-01: „man kann das Info-Zeichen
+     durchsehen"). Solange in der Karte etwas aufgeklappt ist, hebt sie sich
+     auf die schwebende Ebene. Ebenso, solange der Grund eines markierten
+     Wertes schwebt (`.markiert` oben). */
+  .glas:has([aria-expanded="true"]),
+  .glas:has(.markiert:hover) {
+    position: relative;
+    z-index: var(--ebene-schwebend);
+  }
+
+  /* Eine Karte, auf die gezeigt wird, hebt sich: der Schatten waechst, die
+     Kante wird heller. Kein Verschieben, kein Groesserwerden - die Antwort
+     ist Licht, nicht Bewegung. Gilt nur dort, wo ein Zeiger ueberhaupt
+     schweben kann; auf dem Handy gibt es kein Hover. */
+  /* Die Hauptzahl einer Seite auf blau getoentem Glas: dieselbe Scheibe wie
+     `.glas`, dichter und im Marineblau, mit einem kuehlen Licht oben rechts
+     an der Stelle, wo der alte Verlauf hell wurde. `.glas-held-kopf` ist
+     dieselbe Toenung ohne eigenen Weichzeichner, fuer den Kopf INNERHALB
+     einer Glaskarte (Objektkarte) - zweimal verwischen macht das Bild
+     schmutzig, nicht tiefer. */
+  .glas-held,
+  .glas-held-kopf {
+    background-color: var(--held-flaeche);
+    background-image: var(--held-glanz);
+  }
+  .glas-held {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+    -webkit-backdrop-filter: var(--glas-filter);
+    backdrop-filter: var(--glas-filter);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glas-held,
+    .glas-held-kopf {
+      background: var(--verlauf-held);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .glas-hebt:hover {
+      box-shadow:
+        inset 0 1px 0 var(--glas-saum),
+        inset 0 -1px 0 var(--glas-saum-unten),
+        var(--shadow-glas-hover);
+      border-color: var(--color-navy);
+    }
+  }
+
+  /* --- Die Leiste -------------------------------------------------------
+
+     Dichter als eine Karte und ohne Rundung: sie steht an der Fensterkante
+     und hat dort keine Ecke zu zeigen. */
+  /* Die Leiste schwebt.
+
+     Bis hierhin klebte sie an der Fensterkante und lief von Rand zu Rand.
+     Das ist die Form, die eine undurchsichtige Spalte braucht; eine Scheibe
+     braucht sie nicht. Mit Abstand zu allen drei Kanten und eigener Rundung
+     wird sie zu einem Stueck, das vor der Seite liegt - dieselbe Geste wie
+     die schwebende Leiste in den Vorbildern.
+
+     Der Abstand steht als eigene Variable, weil der Inhalt daneben ihn
+     kennen muss: sein linker Rand ist Leistenbreite plus zweimal Abstand. */
+  .glas-leiste {
+    top: var(--leiste-luft);
+    bottom: var(--leiste-luft);
+    left: var(--leiste-luft);
+    border-radius: var(--radius-behaelter);
+    background-color: var(--glas-leiste);
+    /* Seit dem 2026-09-30 dieselbe Scheibe wie die Karten (Nico): Glanz von
+       oben links, Lichtkante und Saum. Der Weichzeichner steht weiter als
+       Utility am Baustein (hauptnavigation.tsx). */
+    background-image: var(--glas-glanz);
+    border: 1px solid var(--glas-kante);
+    box-shadow:
+      inset 0 1px 0 var(--glas-saum),
+      inset 0 -1px 0 var(--glas-saum-unten);
+    contain: layout style paint;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glas-leiste {
+      background-image: none;
+    }
+  }
+
+  /* Eine Flaeche INNERHALB von Glas. Kein eigener Weichzeichner - zweimal
+     verwischen macht das Bild schmutzig, nicht tiefer. Nur ein Ton und eine
+     Kante. */
+  .glas-zart {
+    background-color: var(--glas-zart);
+    border: 1px solid var(--glas-kante);
+  }
+
+  /* Der aktive Punkt der Leiste und der aktive Reiter.
+
+     Er traegt Navy bei 12 Prozent statt Beige bei 8. Beige verschwindet auf
+     Glas - es ist selbst fast durchsichtig, und auf einer durchscheinenden
+     Flaeche bleibt davon nichts uebrig. Navy ist die Farbe der Bedienung
+     und steht auch sonst fuer "hier wird gehandelt".
+
+     Die Oberkante innen ist dieselbe Geste wie an der Karte: sie macht aus
+     einer getoenten Flaeche eine Scheibe. */
+  .glas-aktiv {
+    background-color: var(--glas-flaeche);
+    box-shadow: 0 1px 3px rgba(25, 28, 31, 0.08);
+  }
+  /* Im Dunkeln eine helle Marineblau-Toenung statt einer grauen Pille, passend
+     zur Leiste und zu den Streifen dahinter. */
+  :root[data-darstellung="dunkel"] .glas-aktiv {
+    background-color: rgba(170, 180, 208, 0.14);
+    box-shadow: none;
+  }
+
+  /* --- Das Haus auf der Objektkarte -------------------------------------
+
+     Drei Fenster gehen nacheinander an. Der Takt ist `--auftritt-takt`, die
+     Dauer `--auftritt-dauer` - dieselben Groessen wie beim Auftritt einer
+     Seite, damit das Haus mit der Karte aufgeht statt daneben.
+
+     Was hier bewusst NICHT steht: eine Dauerschleife. Ein Haus, das ewig
+     pulsiert, zieht den Blick von den Zahlen weg, und auf der Objektseite
+     stehen bis zu neun davon nebeneinander. Das Licht geht einmal an und
+     bleibt.
+
+     Die Umrisse bewegen sich nie. Nur Deckkraft und Farbe arbeiten - das
+     haelt die Regel "kein Bounce, kein Federn" aus dem Designsystem ein und
+     kostet den Setzer keine Neuberechnung des Layouts. */
+  @keyframes haus-licht-an {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .haus-umriss {
+    /* Der Umriss traegt die Textfarbe der Karte, aber zurueckgenommen: das
+       Haus ist Beiwerk und soll die Ueberschrift daneben nicht ueberstimmen. */
+    opacity: 0.45;
+    transition: opacity var(--uebergang) var(--kurve);
+  }
+
+  .haus-fenster {
+    fill: var(--haus-licht);
+    stroke: none;
+    opacity: 0;
+    animation: haus-licht-an var(--auftritt-dauer) var(--kurve) forwards;
+    transition: filter var(--uebergang) var(--kurve);
+  }
+
+  .haus-fenster-1 {
+    animation-delay: calc(var(--auftritt-takt) * 2);
+  }
+  .haus-fenster-2 {
+    animation-delay: calc(var(--auftritt-takt) * 3);
+  }
+  .haus-fenster-3 {
+    animation-delay: calc(var(--auftritt-takt) * 4);
+  }
+
+  /* Beim Zeigen auf die Karte tritt das Haus einen Schritt vor: der Umriss
+     wird deutlicher, das Licht bekommt einen Hof. `drop-shadow` faerbt sich
+     aus derselben Variablen wie die Fuellung, damit Hell und Dunkel ohne
+     zweite Pflegestelle mitlaufen.
+
+     Der Hof ist absichtlich klein. Er soll gelesen werden als "die Karte
+     antwortet", nicht als Leuchtreklame. */
+  .objektkarte:hover .haus-umriss {
+    opacity: 0.7;
+  }
+
+  .objektkarte:hover .haus-fenster {
+    filter: drop-shadow(0 0 4px var(--haus-licht));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Das Haus zum Abschluss der Einrichtung (components/onboarding/drehendes-haus.tsx).
+
+   Die Buehne traegt Perspektive und Auftritt, die Kamera den Blick von oben,
+   das Haus die Drehung, jede Flaeche ihr eigenes Licht.
+
+   **Nicht `.dreht`.** So hiess die Klasse bis zum 2026-09-23, und damit trug
+   das Haus dieselbe wie die Ladeanzeige. Die Kurzform `animation` ist EINE
+   Eigenschaft: die Ladeanzeige hat die Animationen des Hauses ersetzt.
+   → ADR 0175 Folgen
+   --------------------------------------------------------------------------- */
+:root {
+  /* Heller Putz. */
+  --haus-wand: #ece8e1;
+  /* Dunkles Anthrazit wie ein Ziegeldach im Schatten. */
+  --haus-dach: #3f3a37;
+  /* Warmes Licht hinter dem Glas: ein Haus, in dem jemand wohnt. Bis zum
+     2026-09-24 trugen die Fenster die Bedienfarbe; blau leuchtendes Glas
+     las sich als Bildschirm, nicht als Zimmer. */
+  --haus-licht-innen: #ffc978;
+  /* Holz, fuer Tuer und Rahmen. */
+  --haus-tuer: #8a5a3b;
+  --haus-rahmen: #f7f5f1;
+  /* Der Sockel: derselbe Stein, nur dunkler. */
+  --haus-sockel: #a39d93;
+  /* Eine Runde. Muss zu RUNDE_S in drehendes-haus.tsx passen. */
+  --haus-runde: 18s;
+}
+
+@layer components {
+  .haus3d-buehne {
+    /* Die Perspektive haengt an der Groesse: bei einem kleineren Haus muesste
+       der Betrachter sonst naeher heran, und die Flucht wuerde steiler. */
+    perspective: calc(var(--haus-groesse) * 3.4);
+    perspective-origin: 50% 35%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    /* Der Auftritt liegt HIER und nicht am Haus. `opacity` unter 1 an einem
+       Element mit `preserve-3d` zwingt es flach - das Haus war waehrend des
+       Einblendens ein Scherenschnitt. Die Buehne ist nicht raeumlich; an ihr
+       darf die Deckkraft laufen. */
+    animation: haus3d-auftritt 900ms var(--kurve) backwards;
+  }
+
+  /* Ein Lichthof hinter dem Haus: auf fast schwarzem Grund gibt er dem Haus
+     einen Ort. Er dreht sich nicht - er ist Licht im Raum, kein Teil des
+     Hauses. */
+  .haus3d-buehne::before {
+    content: "";
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 50% 55%,
+      color-mix(in srgb, var(--haus-licht-innen) 10%, transparent) 0%,
+      transparent 62%
+    );
+    pointer-events: none;
+  }
+
+  /* Der Betrachter steht etwas hoeher als das Haus und schaut leicht herab:
+     so ist das Dach zu sehen, und das Auge liest Raum statt Fassade. */
+  .haus3d-kamera {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: translateY(6%) rotateX(-16deg);
+  }
+
+  .haus3d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    /* Die Ansicht ohne Bewegung: leicht gedreht, Front und linke Seite. */
+    transform: rotateY(-32deg);
+  }
+
+  .haus3d-bewegt {
+    animation: haus3d-drehen var(--haus-runde) linear infinite;
+  }
+
+  .haus3d-flaeche,
+  .haus3d-boden,
+  .haus3d-schlagschatten,
+  .haus3d-schatten,
+  .haus3d-kaminkopf {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+  }
+
+  /* Jede Flaeche: feste Helligkeit `--licht` als Ruhebild, darueber das
+     wandernde Licht im Takt der Drehung. Der Versatz je Flaeche steht als
+     `animation-delay` am Element. */
+  .haus3d-flaeche {
+    filter: brightness(var(--licht));
+    animation: haus3d-licht var(--haus-runde) linear infinite;
+  }
+
+  /* --- Waende --------------------------------------------------------------
+     Putz, oben eine Spur heller (Himmelslicht), unten ein Sockel aus Stein
+     mit harter Kante. Die Kanten der Wand tragen eine feine dunkle Linie -
+     ohne sie verschwimmen zwei gleich helle Waende an der Ecke zu einer.
+     ---------------------------------------------------------------------- */
+  .haus3d-wand {
+    background:
+      /* Der Dachueberstand wirft einen Schatten auf die Wand: oben ein
+         dunkles Band, das weich auslaeuft. Es ist der wichtigste einzelne
+         Schatten am Haus - ohne ihn klebt das Dach auf der Wand. */
+      linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0.3) 10%,
+        rgba(0, 0, 0, 0.1) 22%,
+        rgba(0, 0, 0, 0) 32%
+      ),
+      /* Am Fuss, wo Wand und Boden sich treffen, kommt weniger Licht hin. */
+      linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.3) 0%,
+        rgba(0, 0, 0, 0) 12%
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--haus-wand) 82%, #000) 0%,
+        color-mix(in srgb, var(--haus-wand) 100%, #fff 12%) 6%,
+        var(--haus-wand) 40%,
+        color-mix(in srgb, var(--haus-wand) 90%, #000) 86%,
+        var(--haus-sockel) 86.01%,
+        color-mix(in srgb, var(--haus-sockel) 80%, #000) 100%
+      );
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+    backface-visibility: hidden;
+  }
+
+  .haus3d-giebel {
+    transform-origin: 50% 100%;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    /* Unter den beiden Dachflaechen liegt der Giebel im Schatten des
+       Ueberstands - oben am dunkelsten, zur Traufe hin heller. */
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--haus-wand) 55%, #000) 0%,
+      color-mix(in srgb, var(--haus-wand) 80%, #000) 45%,
+      color-mix(in srgb, var(--haus-wand) 94%, #000) 100%
+    );
+    backface-visibility: hidden;
+  }
+
+  /* --- Dach ----------------------------------------------------------------
+     Ziegelreihen als feine Streifen quer zur Neigung, eine hellere Firstkante
+     oben, eine dicke dunkle Traufe unten - ohne sie ist ein Dach ein Blatt
+     Papier. Kein `backface-visibility`: von unten sieht man die Unterseite
+     des Ueberstands, und die muss da sein.
+     ---------------------------------------------------------------------- */
+  .haus3d-dach {
+    transform-origin: 50% 0;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 5px,
+        rgba(0, 0, 0, 0.28) 5px,
+        rgba(0, 0, 0, 0.28) 6px
+      ),
+      repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent 9px,
+        rgba(0, 0, 0, 0.12) 9px,
+        rgba(0, 0, 0, 0.12) 10px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--haus-dach) 100%, #fff 18%) 0%,
+        var(--haus-dach) 50%,
+        color-mix(in srgb, var(--haus-dach) 80%, #000) 100%
+      );
+    border-top: 2px solid color-mix(in srgb, var(--haus-dach) 60%, #fff);
+    border-bottom: 4px solid color-mix(in srgb, var(--haus-dach) 60%, #000);
+    /* Die Ziegelreihen werfen je einen feinen Schatten; zusammen mit der
+       Kante oben liest sich das Dach als gedeckt, nicht als Flaeche. */
+    box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.25);
+    animation-name: haus3d-dachlicht;
+  }
+
+  .haus3d-kamin {
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 4px,
+        rgba(0, 0, 0, 0.2) 4px,
+        rgba(0, 0, 0, 0.2) 5px
+      ),
+      linear-gradient(to bottom, #9a5a45, #6e3e30);
+    backface-visibility: hidden;
+  }
+
+  .haus3d-kaminkopf {
+    background: #4a3b36;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
+  /* --- Boden ---------------------------------------------------------------
+     Eine runde Flaeche - ihre Drehung sieht niemand - mit weichem Rand. Der
+     Schatten des Hauses liegt darauf und dreht sich mit, wie der Schatten
+     eines Hauses unter Licht von oben.
+     ---------------------------------------------------------------------- */
+  /* Auf fast schwarzem Grund ist ein Schatten nichts - dunkel auf dunkel.
+     Der Boden ist deshalb eine helle Flaeche, die weich ausblendet; erst auf
+     ihr werden Kontakt- und Schlagschatten sichtbar. */
+  .haus3d-boden {
+    width: calc(var(--haus-groesse) * 1.1);
+    height: calc(var(--haus-groesse) * 1.1);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at center,
+      rgba(210, 205, 195, 0.3) 0%,
+      rgba(210, 205, 195, 0.16) 38%,
+      rgba(210, 205, 195, 0.05) 58%,
+      transparent 70%
+    );
+  }
+
+  /* Der Schlagschatten: weich, lang, nach hinten rechts. Er liegt auf dem
+     Boden und dreht sich nicht mit. */
+  .haus3d-schlagschatten {
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at 35% 50%,
+      rgba(0, 0, 0, 0.55) 0%,
+      rgba(0, 0, 0, 0.3) 40%,
+      transparent 70%
+    );
+    filter: blur(8px);
+  }
+
+  /* Der Kontaktschatten direkt unter dem Haus: dunkel und knapp. Er dreht
+     sich mit, weil er die Grundflaeche ist, auf der das Haus steht. */
+  .haus3d-schatten {
+    border-radius: 10%;
+    background: rgba(0, 0, 0, 0.75);
+    filter: blur(4px);
+  }
+
+  /* --- Tuer und Fenster ----------------------------------------------------
+     Eigene Elemente erben `backface-visibility` nicht von ihrer Wand: bei
+     einer halben Drehung stand die Tuer der Vorderwand sonst noch da, obwohl
+     die Wand selbst verborgen war.
+     ---------------------------------------------------------------------- */
+  .haus3d-tuer,
+  .haus3d-fenster {
+    position: absolute;
+    backface-visibility: hidden;
+  }
+
+  .haus3d-tuer {
+    left: 50%;
+    bottom: 0;
+    width: 17%;
+    height: 50%;
+    transform: translateX(-50%);
+    background: var(--haus-rahmen);
+    padding: 4% 3% 0;
+    border-radius: 1px 1px 0 0;
+    /* Die Tuer sitzt in der Wand, nicht auf ihr: Schatten in der Laibung. */
+    box-shadow: inset 2px 2px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  .haus3d-tuerblatt {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background:
+      linear-gradient(90deg, transparent 48%, rgba(0, 0, 0, 0.25) 48% 52%, transparent 52%),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--haus-tuer) 100%, #fff 14%),
+        color-mix(in srgb, var(--haus-tuer) 80%, #000)
+      );
+  }
+
+  .haus3d-klinke {
+    position: absolute;
+    right: 18%;
+    top: 55%;
+    width: 8%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #d9c28a;
+  }
+
+  .haus3d-fenster {
+    width: 20%;
+    height: 36%;
+    background: var(--haus-rahmen);
+    padding: 3.5%;
+    /* Fenster sitzen in der Wand: der Rahmen wirft einen kleinen Schatten
+       nach unten rechts auf den Putz. */
+    box-shadow:
+      1px 2px 2px rgba(0, 0, 0, 0.28),
+      0 1px 0 rgba(0, 0, 0, 0.15);
+  }
+
+  .haus3d-fenster-klein {
+    width: 24%;
+    height: 34%;
+    padding: 4%;
+  }
+
+  /* Glas mit Kreuz: warmes Licht innen, oben links ein Widerschein des
+     Himmels. Das Kreuz ist Rahmenfarbe ueber dem Glas. */
+  .haus3d-glas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background:
+      linear-gradient(90deg, transparent 45%, var(--haus-rahmen) 45% 55%, transparent 55%),
+      linear-gradient(0deg, transparent 45%, var(--haus-rahmen) 45% 55%, transparent 55%),
+      linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0) 32%
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--haus-licht-innen) 100%, #fff 20%),
+        color-mix(in srgb, var(--haus-licht-innen) 80%, #b35b12)
+      );
+    box-shadow:
+      inset 2px 2px 3px rgba(0, 0, 0, 0.45),
+      0 0 10px color-mix(in srgb, var(--haus-licht-innen) 55%, transparent);
+  }
+
+  .haus3d-bank {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -8%;
+    height: 8%;
+    background: color-mix(in srgb, var(--haus-rahmen) 82%, #000);
+  }
+
+  @keyframes haus3d-auftritt {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes haus3d-drehen {
+    from {
+      transform: rotateY(-32deg);
+    }
+    to {
+      transform: rotateY(328deg);
+    }
+  }
+
+  /* Licht von vorn links oben. Die Kurve ist die einer Wand, die zu Beginn
+     fast ins Licht schaut: hell, dann abgewandt, dann wieder hell. Andere
+     Flaechen laufen dieselbe Kurve, um ihre Lage versetzt. */
+  @keyframes haus3d-licht {
+    0%    { filter: brightness(1.05); }
+    12.5% { filter: brightness(0.88); }
+    25%   { filter: brightness(0.66); }
+    37.5% { filter: brightness(0.5); }
+    50%   { filter: brightness(0.42); }
+    62.5% { filter: brightness(0.48); }
+    75%   { filter: brightness(0.64); }
+    87.5% { filter: brightness(0.9); }
+    100%  { filter: brightness(1.05); }
+  }
+
+  /* Das Dach zeigt nach oben und bekommt immer Himmelslicht - es schwankt
+     weniger als eine Wand. */
+  @keyframes haus3d-dachlicht {
+    0%    { filter: brightness(1.12); }
+    25%   { filter: brightness(0.96); }
+    50%   { filter: brightness(0.82); }
+    75%   { filter: brightness(0.96); }
+    100%  { filter: brightness(1.12); }
+  }
+
+  /* Was nach dem Haus kommt, steigt nacheinander von unten auf. Kurz nach
+     dem Haus, nicht erst eine Sekunde spaeter: bis zum 2026-09-24 stand der
+     Text 1,2 Sekunden unsichtbar, und beim Oeffnen war die Seite leer bis
+     auf das Haus. */
+  .nach-dem-haus > * {
+    animation: haus3d-auftritt 700ms var(--kurve) backwards;
+  }
+  .nach-dem-haus > *:nth-child(1) { animation-delay: 250ms; }
+  .nach-dem-haus > *:nth-child(2) { animation-delay: 350ms; }
+  .nach-dem-haus > *:nth-child(n + 3) { animation-delay: 450ms; }
+
+  /* Ohne Bewegung: das Ruhebild. Drehung und wanderndes Licht entfallen
+     ganz - eine auf 0,01 ms gekuerzte Endlosschleife waere ein Flackern. */
+  @media (prefers-reduced-motion: reduce) {
+    .haus3d-bewegt,
+    .haus3d-flaeche {
+      animation: none !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Datumsfelder: das Datum passt ganz hinein (Issue #427).
+
+   In einer schmalen Spalte schnitt das Kalendersymbol die letzte Ziffer der
+   Jahreszahl ab - "06.08.202" -, und ausgerechnet das Jahr entscheidet, in
+   welche Abrechnung ein Beleg faellt. Das Symbol bekommt keinen eigenen
+   Innenabstand mehr und rueckt dicht an den Text, die Ziffern stehen gleich
+   breit. Dass die Spalte selbst breit genug ist, regelt das Raster der Seite.
+   --------------------------------------------------------------------------- */
+input[type="date"] {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  margin-inline-start: 0.25rem;
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Die Seitenleiste, eingeklappt (Issue #426).
+
+   Ab Desktop-Breite (seit dem 2026-11-02, #1448; vorher Tablet) laesst sich die Leiste einklappen, mit dem Knopf in ihrem
+   Kopf oder mit Strg/Cmd + B. Der Zustand steht an <html> als
+   `data-leiste="zu"` und im Browserspeicher, damit er den Seitenwechsel
+   uebersteht. Eingeklappt faehrt die Leiste nach links hinaus, und der Inhalt
+   rueckt bis an den Knopf, der sie wieder holt. `--leiste-belegt` ist der
+   linke Rand des Inhalts; er steht hier und nicht im Baustein, damit Leiste
+   und Inhalt dieselbe Zahl lesen.
+   --------------------------------------------------------------------------- */
+:root {
+  --leiste-belegt: calc(var(--breite-navigation) + 2 * var(--leiste-luft));
+}
+html[data-leiste="zu"] {
+  --leiste-belegt: calc(2 * var(--leiste-luft) + var(--groesse-klick));
+}
+@media (width >= 1024px) {
+  html[data-leiste="zu"] #hauptnavigation {
+    translate: calc(-100% - 2 * var(--leiste-luft)) 0;
+    visibility: hidden;
+  }
+  #hauptnavigation {
+    transition: translate var(--uebergang) var(--kurve), visibility var(--uebergang);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hauptnavigation {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Fokusansicht beim Pruefen (Issue #425).
+
+   Das Blatt bekommt die Flaeche: die Seitenleiste faehrt hinaus wie
+   eingeklappt (#426), die Begrenzung der Inhaltsbreite faellt, und das Raster
+   aus Blatt und Werten teilt zwei zu eins statt sieben zu sechs. Gesetzt wird
+   `data-fokus="an"` von `useFokus` in components/blattpruefer.tsx, und nur,
+   solange ein Blatt auf der Seite steht.
+
+   Das Raster erst ab Desktop-Breite: darunter stehen Blatt und Werte
+   untereinander, und ein Drittel der Breite waere fuer die Werte zu wenig.
+   Die Leiste hat dann keinen Knopf zum Einblenden - der Weg zurueck ist der
+   Knopf "Normale Ansicht" am Blatt (bis ADR 0252 "Fokusansicht beenden").
+   --------------------------------------------------------------------------- */
+html[data-fokus="an"] {
+  --leiste-belegt: var(--leiste-luft);
+  --breite-inhalt: 100%;
+}
+html[data-fokus="an"] .fokus-breit {
+  max-width: none;
+}
+@media (width >= 1024px) {
+  html[data-fokus="an"] #hauptnavigation {
+    translate: calc(-100% - 2 * var(--leiste-luft)) 0;
+    visibility: hidden;
+  }
+}
+/* Die Pruefseite einer Rechnung ist breit (ADR 0252): 1440px wie die
+   Pruefseiten der Einrichtung (ADR 0117), solange das Dokument neben der
+   Maske steht. Gesetzt ueber die Klasse am Raster, weil die Breite am Rahmen
+   der Anwendung haengt und die Seite ihn nicht selbst traegt. Nicht in der
+   Fokusansicht: dort faellt die Begrenzung ganz, und diese Regel waere
+   spezifischer als jene. */
+html:not([data-fokus="an"]):has(.pruefbreit) {
+  --breite-inhalt: 1440px;
+}
+/* Die Grenze im Teilraster (components/teilraster.tsx): halb und halb, in
+   der Fokusansicht zwei Drittel für das Blatt. Hat der Vermieter selbst
+   gezogen, setzt der Baustein `--teil` am Element, und das gilt. */
+.teilraster {
+  --teil: 50%;
+}
+html[data-fokus="an"] .teilraster {
+  --teil: 66.667%;
+}
+@media (width >= 1024px) {
+  html[data-fokus="an"] .pruefraster {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* Der Tagesgruss blendet die Anwendung dahinter aus und beim Schliessen
+   wieder ein (components/tagesgruss.tsx). Der Schein bleibt sichtbar - er
+   ist kein `main` und keine `nav`. */
+html[data-tagesgruss="an"] :is(main, nav) {
+  opacity: 0;
+}
+html[data-tagesgruss="geht"] :is(main, nav) {
+  opacity: 1;
+  transition: opacity 700ms var(--kurve);
+}
+
+/* Dachlinie der Wortmarke (ADR 0366): hell das Streifenblau des Hintergrunds,
+   dunkel Navy. Dieselben Werte wie auf der Webseite. */
+:root {
+  --wortmarke-dach: var(--dunkelgrund-streifen);
+}
+:root[data-darstellung="dunkel"] {
+  --wortmarke-dach: var(--color-navy);
+}
+
+/* Die Rechnungsmaske dichter (Nico, 2026-10-22): ab 1024 px, wo mit der Maus
+   gearbeitet wird, sind Felder und Knoepfe 38 statt 44 px hoch und die
+   Beschriftung steht 4 statt 8 px ueber dem Feld. Darunter bleibt die
+   Klickflaeche fuer den Finger. Gilt nur innerhalb von `data-dicht`. */
+@media (min-width: 1024px) {
+  [data-dicht="an"] {
+    --groesse-klick: 38px;
+  }
+  [data-dicht="an"] [data-feldkopf] {
+    margin-bottom: var(--spacing-a1);
+  }
+  /* Die Felder sind 44 px hoch durch ihr Polster, nicht durch die
+     Mindesthoehe; deshalb hier auch das Polster. */
+  [data-dicht="an"] :is(input:not([type="radio"], [type="checkbox"]), select) {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+}
+
+/* Am Handy nur schauen und einwerfen (#1519, components/handy.tsx): was
+   aendert, ausser Rechnungen, steht dort nicht da, und eine Zeile, die zum
+   Aendern fuehrt, ist nur zu lesen. Dieselbe Abfrage wie `HANDY` dort:
+   Touch und die kuerzere Seite unter 600 px. */
+@media (pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px) {
+  .nicht-am-handy {
+    display: none !important;
+  }
+  .am-handy-nur-lesen {
+    pointer-events: none;
+  }
+  /* Ein Satz, der nur am Handy steht; daneben traegt das Element `hidden`. */
+  .nur-am-handy {
+    display: block !important;
+  }
+  /* Die Sperre steht beim ersten Zeichnen vor der gesperrten Seite und
+     verdeckt sie, bis die Seite weiss, dass sie am Handy steht
+     (Handysperre, components/handy.tsx). */
+  .handysperre ~ * {
+    display: none !important;
+  }
+  /* Eine Karte, die am Handy nur Huelle um einen eigenen Kasten waere, gibt
+     ihre Flaeche und ihren Innenabstand ab: zwei Kaesten ineinander nahmen
+     zweimal Rand (Lasse, 2026-11-05, ADR 0468). */
+  .flach-am-handy {
+    padding: 0 !important;
+    background: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Die Pruefkarten am Handy (ADR 0470): die naechste Karte faehrt von rechts
+   herein, beim Zurueck von links, kurz und abbremsend (unter 300 ms, wie
+   Emil Kowalski und Material es fuer haeufige Wechsel raten). Bei
+   reduzierter Bewegung nur ein Ueberblenden. */
+@keyframes karte-von-rechts {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes karte-von-links {
+  from { opacity: 0; transform: translateX(-48px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes karte-blendet {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Die Frage flach (Lasse, 2026-11-05): Felder und Knoepfe 40 statt 44 px,
+   die Beschriftung 4 px ueber dem Feld, zwei Felder 8 px auseinander. */
+.pruefkarten-leiste {
+  --groesse-klick: 40px;
+}
+.pruefkarten-leiste [data-feldkopf] {
+  margin-bottom: var(--spacing-a1);
+}
+.pruefkarten-leiste .grid {
+  row-gap: var(--spacing-a2);
+}
+.karte-von-rechts { animation: karte-von-rechts 240ms var(--kurve) both; }
+.karte-von-links { animation: karte-von-links 240ms var(--kurve) both; }
+@media (prefers-reduced-motion: reduce) {
+  .karte-von-rechts,
+  .karte-von-links { animation: karte-blendet 160ms linear both; }
+}
+
+/* Platz unten (ADR 0468). Am Computer und Tablet haelt er den schwebenden
+   Feedback-Knopf vom Ende der Seite fern: bis dahin lag die letzte Zeile
+   unter ihm. Am Handy steht dort die Leiste mit dem sicheren Bereich des
+   Geraets darunter (Home-Leiste), und der Feedback-Knopf entfaellt. */
+:root {
+  --handyleiste-hoehe: 0px;
+  --unten-frei: 72px;
+}
+@media (pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px) {
+  :root {
+    /* Die Leiste schwebt als Kapsel (62 px) ueber dem sicheren Bereich,
+       mindestens 10 px vom unteren Rand (Nico, 2026-11-06). */
+    --handyleiste-hoehe: calc(62px + max(env(safe-area-inset-bottom), 10px) + 4px);
+    --unten-frei: calc(var(--handyleiste-hoehe) + var(--spacing-a4));
+    /* Kleine Knoepfe am Finger 44 statt 36 px (Apple 44 pt, Android 48 dp). */
+    --hoehe-klein: 44px;
+  }
+  /* Grauer Kleintext hatte auf dem Seitengrund 4,3:1, unter dem Mindestmass
+     von 4,5:1. Am Handy 70 % statt 60 % Deckkraft, das sind 6:1. */
+  .text-text\/60 {
+    color: color-mix(in oklab, var(--color-text) 70%, transparent);
+  }
+}
+
+/* Die Seitenueberschrift unter Tablet-Breite 28 statt 36 px: ein langer
+   Name (Lieferant, Abrechnung mit Objekt) belegte sonst bis zu fuenf Zeilen,
+   die Haelfte des Bildschirms (ADR 0468). Nach Breite und nicht nach Geraet,
+   weil es um den Platz geht. */
+@media (max-width: 599px) {
+  :root {
+    --text-h1: 1.75rem;
+  }
+}

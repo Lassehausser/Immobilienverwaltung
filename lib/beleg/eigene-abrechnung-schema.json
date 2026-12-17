@@ -1,0 +1,366 @@
+{
+  "$comment": "Fuenftes Ausgabeschema, nur fuer die eigene ausgehende Betriebskostenabrechnung des Vermieters. Begruendung in ADR 0098.\n\nDieses Blatt bleibt ein Sperrfach: aus ihm entsteht NIE eine Kostenzeile. Im gemessenen Bestand trug es 345,20 Euro Heizungswartung und 382,03 Euro Gebaeudeversicherung, die beide zusaetzlich als Eingangsrechnung vorliegen. Gelesen wird es trotzdem, und zwar wegen einer einzigen Angabe: welcher Verteilerschluessel fuer welche Kostenart benutzt wurde. Sie ist der Beleg fuer die eigene Praxis des Vermieters und wird ihm nach ADR 0097 vorgelegt, nie still uebernommen.\n\nDer naechste Verwandte ist messdienst-schema.json, und die Feldnamen sind dort abgeschrieben, wo es dieselbe Sache ist. Zwei Benennungen fuer denselben Wert waeren zwei Orte, an denen dasselbe stimmen muss.\n\nDer Unterschied zum Messdienstpaket ist die Richtung: dort schickt ein Dienstleister an den Vermieter, hier schickt der Vermieter an einen Mieter. Die Verwechslung ist im Bestand gemessen und geht in beide Richtungen; die gefaehrliche ist die nach messdienstabrechnung, denn jene Art traegt Kosten. Deshalb steht sie im Enum der Dokumentart ausdruecklich drin, und deshalb wird der ABSENDER abgefragt: er ist der zweite, vom Modellurteil unabhaengige Riegel.\n\nSeit ADR 0324 (ersetzt ADR 0040) wird der Name des Mieters gelesen, in mieter. Er dient allein dazu, die Wohnung zu finden, wenn die Bezeichnung nicht reicht, und wird nur in der Lesung abgelegt, nie an der gespeicherten Abrechnung. Ob das mit Art. 5 Abs. 1 lit. c DSGVO vereinbar ist, ist nicht geprueft.\n\nSeit ADR 0325 liest der Fragebogen auch eine Aenderung der monatlichen Vorauszahlung, die das Blatt ausspricht (vorauszahlungsaenderung). Daraus wird eine neue Stufe am Mietverhaeltnis vorgeschlagen, nie still eingetragen.\n\nSeit ADR 0369 liest der Fragebogen das Konto des Vermieters, auf das die Mieter zahlen (zahlungskonto_iban, zahlungskonto_inhaber). Fehlt im Profil ein Konto, wird es in der Abrechnung vorgeschlagen und erst auf den Klick des Vermieters gespeichert, nie still: eine falsch gelesene IBAN schickt das Geld der Mieter auf ein fremdes Konto. Das Konto eines Mieters wird nicht gelesen.",
+  "name": "eigene_abrechnung",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "dokumentart",
+      "anmerkung",
+      "absender",
+      "absender_fundstelle",
+      "objekt_strasse",
+      "objekt_hausnummer",
+      "objekt_plz",
+      "objekt_ort",
+      "anschrift_fundstelle",
+      "mieter",
+      "einheit_bezeichnung",
+      "einheit_fundstelle",
+      "abrechnungszeitraum_von",
+      "abrechnungszeitraum_bis",
+      "zeitraum_fundstelle",
+      "nutzungszeitraum_von",
+      "nutzungszeitraum_bis",
+      "nutzungszeitraum_fundstelle",
+      "erstellt_am",
+      "erstellt_am_fundstelle",
+      "gesamtflaeche",
+      "gesamtflaeche_fundstelle",
+      "gesamt_personen",
+      "gesamt_personen_fundstelle",
+      "personen_wohnung",
+      "einheiten_gesamt",
+      "einheiten_gesamt_fundstelle",
+      "bezugsgroesse_einheit",
+      "bezugsgroesse_einheit_fundstelle",
+      "miteigentumsanteile_gesamt",
+      "miteigentumsanteil_einheit",
+      "miteigentumsanteile_fundstelle",
+      "gesamtkosten",
+      "gesamtkosten_fundstelle",
+      "vorauszahlung",
+      "vorauszahlung_fundstelle",
+      "vorauszahlungen",
+      "saldo",
+      "saldo_fundstelle",
+      "zahlungskonto_iban",
+      "zahlungskonto_inhaber",
+      "zahlungskonto_fundstelle",
+      "vorauszahlungsaenderung",
+      "kostenarten",
+      "co2_menge_kg",
+      "co2_kostenanteil_vermieter",
+      "co2_kostenanteil_mieter"
+    ],
+    "properties": {
+      "dokumentart": {
+        "type": "string",
+        "enum": [
+          "eigene_abrechnung",
+          "messdienstabrechnung",
+          "nicht_eigene_abrechnung",
+          "unlesbar"
+        ],
+        "description": "Steht an erster Stelle. Eine eigene Abrechnung ist daran zu erkennen, dass ein Vermieter oder eine Hausverwaltung die Betriebskosten eines Hauses an EINEN Mieter abrechnet: eine Tabelle mit Kostenarten, Gesamtbetraegen, Verteilerschluesseln und dem Anteil dieser einen Wohnung, am Ende Vorauszahlung und Saldo.\n\nSieht das Blatt danach aus, aber der Absender ist ein Messdienst oder Abrechnungsdienstleister, dann messdienstabrechnung eintragen. Das ist die haeufigste Verwechslung und hier ausdruecklich vorgesehen; bitte nicht raten, sondern am Absender entscheiden.\n\nIst es nichts von beidem, nicht_eigene_abrechnung eintragen und alle uebrigen Felder null oder leer lassen."
+      },
+      "anmerkung": {
+        "type": ["string", "null"],
+        "description": "Steht vor den Werten, damit erst geschaut und dann eingetragen wird. Was ist auf diesem Blatt unklar? Etwa: die Tabelle ist angeschnitten, eine Spalte fehlt, die Summen gehen nicht auf, es sind mehrere Seiten und eine fehlt. Ein Satz. Leer lassen, wenn nichts unklar war."
+      },
+      "absender": {
+        "type": ["string", "null"],
+        "description": "Wer die Abrechnung erstellt hat, woertlich vom Briefkopf: der Vermieter, die Eigentuemergemeinschaft oder die Hausverwaltung. NICHT der Empfaenger und nicht der Energieversorger. Dieses Feld ist die Gegenprobe zur Dokumentart: steht hier ein Messdienst, ist es keine eigene Abrechnung."
+      },
+      "absender_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem der Absender stammt."
+      },
+      "objekt_strasse": {
+        "type": ["string", "null"],
+        "description": "Die Strasse des abgerechneten Hauses, ohne Hausnummer. Das ist die Anschrift der Liegenschaft und nicht die des Absenders."
+      },
+      "objekt_hausnummer": {
+        "type": ["string", "null"],
+        "description": "Nur die Hausnummer, mit Zusatz wie \"12a\"."
+      },
+      "objekt_plz": { "type": ["string", "null"], "description": "Fuenfstellig." },
+      "objekt_ort": { "type": ["string", "null"], "description": "Der Ort des Hauses." },
+      "anschrift_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem die Anschrift des Hauses stammt. Eine Fundstelle fuer alle vier Felder darueber, weil sie zusammen an einer Stelle stehen."
+      },
+      "mieter": {
+        "type": "array",
+        "description": "Die Personen, an die diese Abrechnung geht: der Name im Adressfeld, in der Anrede oder neben der Wohnung. Jede Person ein Eintrag, in der Reihenfolge des Blattes. Steht nur ein Familienname da, bleibt vorname null. Der Vermieter und die Hausverwaltung gehoeren nicht hierher. Leer lassen, wenn kein Name dasteht.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vorname", "nachname", "fundstelle"],
+          "properties": {
+            "vorname": { "type": ["string", "null"], "description": "Vorname, woertlich vom Blatt. Null, wenn keiner dasteht." },
+            "nachname": { "type": ["string", "null"], "description": "Familienname, woertlich vom Blatt." },
+            "fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, in dem der Name steht, woertlich, etwa die Anschriftzeile." }
+          }
+        }
+      },
+      "einheit_bezeichnung": {
+        "type": ["string", "null"],
+        "description": "Welche Wohnung abgerechnet wird, woertlich: \"Whg. 3\", \"EG links\", \"2. OG rechts\", \"Nutzer 04\". Steht dort nur ein Personenname, stattdessen die Lage nehmen; der Name gehoert nach mieter, nicht hierher."
+      },
+      "einheit_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem die Bezeichnung der Wohnung stammt."
+      },
+      "abrechnungszeitraum_von": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT. Der Zeitraum, ueber den abgerechnet wird. Nicht das Datum des Schreibens."
+      },
+      "abrechnungszeitraum_bis": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT, wie oben."
+      },
+      "zeitraum_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem der Abrechnungszeitraum stammt. Eine Fundstelle fuer beide Datumsfelder."
+      },
+      "nutzungszeitraum_von": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT. Nur wenn die Abrechnung fuer einen TEIL des Abrechnungszeitraums gilt, weil der Mieter im Jahr ein- oder ausgezogen ist: der Zeitraum, fuer den dieser Mieter abgerechnet wird, etwa \"Ihr Nutzungszeitraum\", \"Nutzungsdauer\", \"anteilig vom ... bis ...\" oder eine Zahl von Tagen mit Daten. Steht kein eigener Zeitraum da, oder ist er gleich dem Abrechnungszeitraum: null. Nicht raten."
+      },
+      "nutzungszeitraum_bis": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT, wie oben. Null, wenn nutzungszeitraum_von null ist."
+      },
+      "nutzungszeitraum_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem der Nutzungszeitraum stammt. Null, wenn keiner gelesen ist."
+      },
+      "erstellt_am": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT. Das Datum des Schreibens, nicht der Abrechnungszeitraum. Es traegt spaeter die Frage, ob die Abrechnung rechtzeitig erteilt wurde."
+      },
+      "erstellt_am_fundstelle": {
+        "type": ["string", "null"],
+        "$comment": "ADR 0456: ohne Fundstelle wurde die Zeile \"Erstellt am\" am Pruefbildschirm nie klar.",
+        "description": "Der woertliche Textausschnitt, aus dem das Datum des Schreibens stammt, mit dem Datum in der Schreibweise des Blattes, etwa \"Stuttgart, den 30.06.2025\". Null, wenn kein Datum gelesen ist."
+      },
+      "gesamtflaeche": {
+        "type": ["string", "null"],
+        "description": "Die Gesamtflaeche des Hauses, die der Verteilung zugrunde liegt, als Zeichenkette in der Schreibweise des Belegs, etwa \"340,50\". Ausdruecklich keine Zahl. Nur die Zahl, ohne Einheit."
+      },
+      "gesamtflaeche_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem die Gesamtflaeche stammt."
+      },
+      "gesamt_personen": {
+        "type": ["string", "null"],
+        "description": "Die Gesamtzahl der Personen im Haus, falls eine Kostenart nach Personen verteilt wird. Als Zeichenkette. Null, wenn nicht ausgewiesen."
+      },
+      "gesamt_personen_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem die Gesamtzahl der Personen stammt, mit der Zahl darin. Null, wenn keine gelesen ist."
+      },
+      "personen_wohnung": {
+        "type": ["string", "null"],
+        "description": "Die Zahl der Personen dieser Wohnung, wenn das Blatt sie im Kopf oder in einer Uebersicht als Kopfzahl nennt, etwa \"Ihre Personen 3 (99 Tage)\" oder \"Personenzahl: 2\". Nur die Zahl der Personen als Zeichenkette (\"3\"), ohne die Tage. NICHT die Bezugsgroesse aus einer Kostenzeile (\"0,81 Pers.\"), die aufs Jahr gerechnet ist, und NICHT die Personen des ganzen Hauses. Null, wenn das Blatt keine Kopfzahl fuer die Wohnung nennt."
+      },
+      "einheiten_gesamt": {
+        "type": ["string", "null"],
+        "description": "Die Zahl der Wohnungen oder Einheiten im Haus, als Zeichenkette. Sie sagt spaeter, wie viele Blaetter zu erwarten sind: der Vermieter laedt je Wohnung eines hoch. NICHT die Miteigentumsanteile: \"Gesamteinheiten 1.000,00 MEA\" oder \"1.000/1.000 Miteigentumsanteile\" ist keine Zahl von Wohnungen und gehoert nach miteigentumsanteile_gesamt. Null, wenn das Blatt keine Zahl von Wohnungen nennt."
+      },
+      "einheiten_gesamt_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem die Zahl der Einheiten stammt, mit der Zahl darin. Null, wenn keine gelesen ist."
+      },
+      "bezugsgroesse_einheit": {
+        "type": ["string", "null"],
+        "description": "Die Flaeche DIESER Wohnung, wie sie im KOPF des Blattes steht, als Zeichenkette, nur die Zahl. Getrennt von der Gesamtflaeche abfragen und nicht als ein Feld \"72,5 von 340\": zwei Zahlen in einem Feld sind zwei Fehlerquellen an einer Fundstelle. Dieses Feld ist ausdruecklich NICHT dasselbe wie die Bezugsgroesse in den Tabellenzeilen — siehe dort und ADR 0103. Nur eine FLAECHE in m2: Miteigentumsanteile der Wohnung (\"Ihre Miteigentumsanteile 207,00\", \"207/1.000 MEA\") gehoeren nach miteigentumsanteil_einheit und nicht hierher."
+      },
+      "bezugsgroesse_einheit_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt aus dem Kopf, aus dem die Flaeche dieser Wohnung stammt, mit der Zahl darin. Null, wenn keine gelesen ist."
+      },
+      "miteigentumsanteile_gesamt": {
+        "type": ["string", "null"],
+        "description": "Die Miteigentumsanteile des GANZEN Hauses, wenn das Blatt sie nennt, als Zeichenkette in der Schreibweise des Belegs, nur die Zahl: aus \"Gesamteinheiten 1.000,00 MEA\" wird \"1.000,00\", aus \"207/1.000\" wird \"1.000\". Sie stehen oft in der Tabelle als Gesamtbezugsgroesse einer nach Miteigentumsanteilen (MEA) verteilten Kostenart oder im Kopf. Null, wenn das Blatt keine nennt. Nicht die Zahl der Wohnungen."
+      },
+      "miteigentumsanteil_einheit": {
+        "type": ["string", "null"],
+        "description": "Der Miteigentumsanteil DIESER Wohnung, wenn das Blatt ihn nennt, als Zeichenkette, nur die Zahl: aus \"Ihre Miteigentumsanteile 207,00\" wird \"207,00\", aus \"207/1.000\" wird \"207\". Null, wenn das Blatt keinen nennt. Keine Flaeche."
+      },
+      "miteigentumsanteile_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem die Miteigentumsanteile stammen. Null, wenn keine gelesen sind."
+      },
+      "gesamtkosten": {
+        "type": ["string", "null"],
+        "description": "Was die Kosten DIESER Wohnung im Abrechnungszeitraum zusammen ergeben, so wie es als eine Zahl auf dem Blatt steht, als Zeichenkette in der Schreibweise des Belegs, etwa \"4.403,44\". Meist in einer kleinen Aufstellung neben Vorauszahlung und Ergebnis, etwa \"Ihre Gesamtkosten\", \"Ihr Kostenanteil gesamt\", \"Summe Ihrer Kosten\". NICHT die Gesamtkosten des ganzen Hauses und nicht die Spalte \"Gesamtkosten\" in der Tabelle der Kostenarten. Nicht selbst addieren: steht die Zahl nicht da, bleibt das Feld null. Gelesen fuer die Zusammenfassung nach ADR 0279."
+      },
+      "gesamtkosten_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem die Gesamtkosten stammen."
+      },
+      "vorauszahlung": {
+        "type": ["string", "null"],
+        "description": "Was der Mieter im Abrechnungszeitraum vorausgezahlt hat, so wie es als eine Zahl auf dem Blatt steht, als Zeichenkette in der Schreibweise des Belegs, etwa \"1.440,00\". Ausdruecklich keine Zahl. Das ist die Summe ueber den Zeitraum und NIE der monatliche Betrag aus einer Anpassung der Vorauszahlung (\"von derzeit 200 EUR auf neu 240 EUR\"): der gehoert nach vorauszahlungsaenderung. Nicht selbst addieren: stehen etwa Betriebskosten- und Heizkostenvorauszahlung getrennt da und keine Summe, bleibt das Feld null, und die einzelnen Betraege gehoeren nach vorauszahlungen."
+      },
+      "vorauszahlung_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem die Vorauszahlung stammt."
+      },
+      "vorauszahlungen": {
+        "type": "array",
+        "description": "Die Vorauszahlungen des Zeitraums, wenn das Blatt sie getrennt nennt, etwa eine fuer Betriebskosten und eine fuer Heizkosten, je Betrag ein Eintrag in der Reihenfolge des Blattes. Nur Betraege, die einzeln dastehen; nicht selbst addieren, die Summe bildet das System. Nennt das Blatt nur eine Vorauszahlung, steht sie in vorauszahlung und diese Liste bleibt leer. NIE ein Monatsbetrag aus einer Anpassung der Vorauszahlung.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bezeichnung", "betrag", "fundstelle"],
+          "properties": {
+            "bezeichnung": {
+              "type": ["string", "null"],
+              "description": "Die Beschriftung, woertlich, etwa \"Vorauszahlung Heizkosten\". Null, wenn keine dasteht."
+            },
+            "betrag": {
+              "type": ["string", "null"],
+              "description": "Der Betrag als Zeichenkette in der Schreibweise des Belegs, etwa \"960,00\"."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der woertliche Textausschnitt samt Beschriftung, aus dem dieser Betrag stammt."
+            }
+          }
+        }
+      },
+      "saldo": {
+        "type": ["string", "null"],
+        "description": "Das Ergebnis der Abrechnung, als Zeichenkette in der Schreibweise des Belegs. Eine Nachforderung ohne Vorzeichen, ein Guthaben mit einem Minus davor. Nicht selbst ausrechnen: steht es nicht da, bleibt das Feld null."
+      },
+      "saldo_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem der Saldo stammt."
+      },
+      "zahlungskonto_iban": {
+        "type": ["string", "null"],
+        "description": "Die IBAN des Kontos, auf das die Mieter zahlen sollen: das Konto des VERMIETERS oder seiner Verwaltung, meist beim Ergebnis (\"Bitte ueberweisen Sie den Betrag auf das Konto ...\") oder in der Fusszeile des Briefkopfs. Ausdruecklich NICHT das Konto eines Mieters, auf das ein Guthaben erstattet wird (\"Wir erstatten das Guthaben auf Ihr Konto ...\"): steht nur ein solches da, bleibt das Feld null. Woertlich, mit oder ohne Leerzeichen, wie es dasteht. Steht keine IBAN da, null."
+      },
+      "zahlungskonto_inhaber": {
+        "type": ["string", "null"],
+        "description": "Der Kontoinhaber dieses Kontos, woertlich, wenn das Blatt ihn neben der IBAN nennt (\"Kontoinhaber: ...\", \"Empfaenger: ...\"). Nicht aus dem Absender ergaenzen: steht kein Inhaber beim Konto, bleibt das Feld null."
+      },
+      "zahlungskonto_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der IBAN und Inhaber stammen, woertlich und mit der Beschriftung davor, damit zu pruefen ist, wessen Konto gemeint war."
+      },
+      "vorauszahlungsaenderung": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "description": "Nur wenn das Blatt eine Aenderung der monatlichen Vorauszahlung AB EINEM TAG ausspricht, meist im Anschreiben nach dem Ergebnis: \"Anpassung Ihrer Nebenkostenvorauszahlung ab der Mietzahlung fuer August 2025 von derzeit 200 EUR auf neu 240 EUR\". Sonst null. Nur abschreiben, nichts ausrechnen: steht kein neuer Betrag da, bleibt er null.",
+        "required": [
+          "gilt_ab",
+          "gilt_ab_fundstelle",
+          "vorauszahlung_betriebskosten_alt",
+          "vorauszahlung_betriebskosten_neu",
+          "vorauszahlung_heizkosten_alt",
+          "vorauszahlung_heizkosten_neu",
+          "fundstelle"
+        ],
+        "properties": {
+          "gilt_ab": {
+            "type": ["string", "null"],
+            "description": "Ab welchem Tag die neue Vorauszahlung gilt, als JJJJ-MM-TT. \"Ab der Mietzahlung fuer August 2025\" oder \"ab August 2025\" ist 2025-08-01. Nicht das Datum des Schreibens."
+          },
+          "gilt_ab_fundstelle": {
+            "type": ["string", "null"],
+            "description": "Der Textausschnitt, aus dem der Tag stammt, woertlich."
+          },
+          "vorauszahlung_betriebskosten_alt": {
+            "type": ["string", "null"],
+            "description": "Die bisherige MONATLICHE Vorauszahlung auf die Betriebskosten, Zeichenkette in der Schreibweise des Blattes. Eine \"Nebenkostenvorauszahlung\" ohne Trennung nach Heizkosten gehoert hierher. Null, wenn das Blatt keine nennt."
+          },
+          "vorauszahlung_betriebskosten_neu": {
+            "type": ["string", "null"],
+            "description": "Die kuenftige MONATLICHE Vorauszahlung auf die Betriebskosten, wie oben. Bei \"von derzeit 200 EUR auf neu 240 EUR\" steht hier \"240\"."
+          },
+          "vorauszahlung_heizkosten_alt": {
+            "type": ["string", "null"],
+            "description": "Die bisherige monatliche Vorauszahlung auf Heizung und Warmwasser, nur wenn das Blatt sie getrennt nennt. Sonst null."
+          },
+          "vorauszahlung_heizkosten_neu": {
+            "type": ["string", "null"],
+            "description": "Die kuenftige monatliche Vorauszahlung auf Heizung und Warmwasser, nur wenn getrennt genannt. Sonst null."
+          },
+          "fundstelle": {
+            "type": ["string", "null"],
+            "description": "Der Satz oder die Tabellenzeile mit alt und neu, woertlich."
+          }
+        }
+      },
+      "kostenarten": {
+        "type": "array",
+        "description": "Der Kern des Blattes: eine Zeile je Kostenart, so wie sie in der Tabelle steht. Nicht zusammenfassen und nicht saldieren.\n\nEine Zeile einer Betriebskostenabrechnung traegt ueblicherweise nebeneinander: die Kostenart, den Gesamtbetrag fuer das Haus, den Verteilerschluessel, die Gesamtbezugsgroesse, den Anteil dieser Wohnung und den auf sie entfallenden Betrag. Sie wird hier als EINE Zeile gefuehrt, weil sie auf dem Papier eine ist.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kostenart_text",
+            "gesamtbetrag",
+            "schluessel_text",
+            "grundanteil_prozent",
+            "bezugsgroesse_gesamt",
+            "bezugsgroesse_einheit",
+            "betrag_einheit",
+            "fundstelle"
+          ],
+          "properties": {
+            "kostenart_text": {
+              "type": "string",
+              "description": "Die Bezeichnung woertlich vom Blatt, etwa \"Muellbeseitigung\", \"Hausmeister\", \"Grundsteuer\". Nicht auf einen Katalogbegriff uebersetzt: die Zuordnung ist nach ADR 0015 ein eigener Schritt mit Bestaetigung."
+            },
+            "gesamtbetrag": {
+              "type": ["string", "null"],
+              "description": "Der Gesamtbetrag dieser Kostenart fuer das ganze Haus, als Zeichenkette in der Schreibweise des Belegs, etwa \"1.284,60\". Ausdruecklich keine Zahl."
+            },
+            "schluessel_text": {
+              "type": ["string", "null"],
+              "description": "Der Verteilerschluessel woertlich, wie er in der Zeile steht: \"Wohnflaeche\", \"nach qm\", \"Personen\", \"Einheiten\", \"Verbrauch\", \"30 % Grundkosten nach Flaeche, 70 % nach Verbrauch\". Nicht deuten und nicht vereinheitlichen. Das ist die wertvollste Angabe auf dem Blatt."
+            },
+            "grundanteil_prozent": {
+              "type": ["string", "null"],
+              "description": "Bei einem geteilten Schluessel der feste Anteil in Prozent als Zeichenkette, etwa \"30\". Sonst null."
+            },
+            "bezugsgroesse_gesamt": {
+              "type": ["string", "null"],
+              "description": "Die Gesamtbezugsgroesse dieser Zeile woertlich, falls ausgewiesen: \"340,50 m2\", \"11 Personen\", \"6 Einheiten\"."
+            },
+            "bezugsgroesse_einheit": {
+              "type": ["string", "null"],
+              "description": "Der Anteil dieser Wohnung an der Bezugsgroesse, woertlich: \"72,50 m2\", \"3 Personen\", \"1 Einheit\". Er belegt, wie der Betrag zustande kommt.\n\nDiese Zahl ist ZEITGEWICHTET und keine Eigenschaft der Wohnung. Die Legende der gemessenen Blaetter sagt es woertlich: eine unterjaehrige Nutzung fuehrt zu einer Reduktion der Einheit des jeweiligen Umlageschluessels, halbjaehrige Nutzung bei 50 qm sind 25 qm. Sie wird deshalb nie als Wohnflaeche uebernommen. Siehe ADR 0103."
+            },
+            "betrag_einheit": {
+              "type": ["string", "null"],
+              "description": "Der auf diese Wohnung entfallende Betrag, als Zeichenkette in der Schreibweise des Belegs."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der woertliche Textausschnitt der Zeile."
+            }
+          }
+        }
+      },
+      "co2_menge_kg": {
+        "type": ["string", "null"],
+        "description": "Die ausgewiesene CO2-Menge in Kilogramm als Zeichenkette. Seit dem CO2KostAufG stehen diese Angaben auf vielen Abrechnungen. Nicht ausrechnen, nur abschreiben."
+      },
+      "co2_kostenanteil_vermieter": {
+        "type": ["string", "null"],
+        "description": "Der Anteil der CO2-Kosten, den der Vermieter traegt, als Zeichenkette. Null, wenn nicht ausgewiesen."
+      },
+      "co2_kostenanteil_mieter": {
+        "type": ["string", "null"],
+        "description": "Der Anteil der CO2-Kosten, den der Mieter traegt, als Zeichenkette. Null, wenn nicht ausgewiesen."
+      }
+    }
+  }
+}

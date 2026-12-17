@@ -1,0 +1,26 @@
+-- Die Gesamtflaeche des Hauses entfaellt.
+--
+-- Sie stand seit Migration 0001 als Pflichtfeld an `objekt`, beschrieben als
+-- "Gesamtflaeche fuer die Umlage. Nicht zwingend die Summe der Einheiten:
+-- gewerbliche Teilflaechen oder nicht vermietete Bereiche koennen abweichen."
+--
+-- **Gerechnet wurde mit ihr nie.** Die Umlage nach Flaeche teilt ueber die
+-- Summe der Wohnungsflaechen (`lib/abrechnung/umlage.ts`), und die kennt die
+-- Software ohnehin. Die von Hand eingetippte Zahl konnte damit nur noch von
+-- der gerechneten abweichen — eine zweite Wahrheit ohne Wirkung.
+--
+-- Und die Begruendung an der Spalte traegt nicht. Recherche vom 2026-09-19,
+-- rechtlich ungeprueft:
+--
+--   Leerstand oder selbstgenutzte Wohnung — die Wohnung bleibt im Nenner, ihr
+--   Anteil faellt dem Vermieter zu. Kein Grund, die Flaeche zu verkleinern.
+--
+--   Gewerbe, das separat abrechnet — das Mittel ist der Vorwegabzug: die
+--   Kosten werden vorweg aus dem Topf genommen, nicht die Flaeche verkleinert.
+--   Er fehlt in dieser Software und ist als Issue #158 gestellt.
+--
+-- Dieselbe Regel wie in ADR 0103: eine Rechengroesse wird kein Stammdatum.
+--
+-- → ADR 0123
+
+alter table objekt drop column gesamtflaeche_m2;

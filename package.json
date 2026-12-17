@@ -1,0 +1,43 @@
+{
+  "name": "hausverwaltung",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "pruefe": "tsc --noEmit && vitest run && node scripts/karte.mjs --pruefe && node scripts/typen-aktuell.mjs",
+    "pruefe:geld": "vitest run lib/abrechnung/__tests__/geld.test.ts && vitest run tests/geld.test.ts",
+    "pruefe:isolation": "vitest run tests/isolation.test.ts",
+    "messe:belege": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/messe-extraktion.mjs"
+  },
+  "dependencies": {
+    "@hyzyla/pdfium": "^2.1.13",
+    "@mistralai/mistralai": "^2.6.4",
+    "@supabase/supabase-js": "^2.112.2",
+    "@xmldom/xmldom": "^0.9.12",
+    "heic-decode": "^2.1.0",
+    "next": "16.4.2",
+    "pdfmake": "0.3.11",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.2",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.1"
+    }
+  }
+}

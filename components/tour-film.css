@@ -1,0 +1,411 @@
+/* Bewegungen des Films der Ankunft (components/tour-film.tsx). Nico 2026-10-15/16.
+
+   Langsamer als der Rest des Produkts (--auftritt-dauer 260ms): der Film
+   will angesehen werden, wie der Willkommensbildschirm. Eine Kurve fuer
+   alles, --kurve - schnell los, weich ans Ziel. */
+
+.tour-film .film-vorhang {
+  transition: opacity 1200ms var(--kurve);
+}
+
+/* Der Verwandler gleitet in Lage, Groesse und Rundung zur naechsten Gestalt. */
+.tour-film .film-verwandler {
+  transition:
+    left 900ms var(--kurve),
+    top 900ms var(--kurve),
+    width 900ms var(--kurve),
+    height 900ms var(--kurve),
+    border-radius 900ms var(--kurve),
+    opacity 600ms var(--kurve),
+    transform 1300ms var(--kurve);
+}
+
+/* Der Gruss am Anfang: dieselbe Bewegung wie der Gruss des Willkommens-
+   bildschirms (`.willkommen-gruss`, globals.css) - er steigt auf, das
+   Farbband laeuft darueber -, aber ohne dessen Warten auf den Vorhang. */
+.tour-film .film-gruss {
+  animation-delay: 150ms, 500ms;
+}
+
+.tour-film .film-lage {
+  transition:
+    opacity 600ms var(--kurve),
+    filter 600ms var(--kurve),
+    transform 700ms var(--kurve);
+}
+
+/* Der Rand der Ablage atmet einmal, wenn der Beleg ankommt. */
+.tour-film .film-ablage {
+  animation: film-ablage 1400ms var(--kurve) 600ms both;
+}
+@keyframes film-ablage {
+  0% { border-color: color-mix(in srgb, var(--color-text) 20%, transparent); }
+  50% { border-color: var(--schein-fleck-1); transform: scale(1.02); }
+  100% { border-color: color-mix(in srgb, var(--color-text) 20%, transparent); transform: scale(1); }
+}
+
+.tour-film .film-beleg {
+  transition:
+    left 1000ms var(--kurve),
+    top 1000ms var(--kurve),
+    transform 1000ms var(--kurve),
+    opacity 500ms var(--kurve);
+}
+
+/* Der Abtaster faehrt einmal ueber die Belegkarte, waehrend sie gelesen wird. */
+.tour-film .film-abtaster {
+  top: 0;
+  background: linear-gradient(90deg, transparent, var(--schein-fleck-1), transparent);
+  box-shadow: 0 0 24px 6px color-mix(in srgb, var(--schein-fleck-1) 50%, transparent);
+  animation: film-abtasten 2600ms var(--kurve) 300ms both;
+}
+@keyframes film-abtasten {
+  from { top: 0; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  to { top: 100%; opacity: 0; }
+}
+
+.tour-film .film-cursor {
+  vertical-align: middle;
+  animation: film-blinken 700ms steps(1) infinite;
+}
+@keyframes film-blinken {
+  50% { opacity: 0; }
+}
+
+.tour-film .film-zeile,
+.tour-film .film-flaeche {
+  transition:
+    opacity 700ms var(--kurve),
+    transform 800ms var(--kurve),
+    filter 700ms var(--kurve);
+}
+
+.tour-film .film-balken {
+  background: linear-gradient(90deg, var(--schein-fleck-1), var(--schein-fleck-3));
+  transition: width 1100ms var(--kurve);
+}
+
+.tour-film .film-saeule {
+  transition: height 900ms var(--kurve);
+}
+.tour-film .film-saeule-bank {
+  background: linear-gradient(180deg, var(--schein-fleck-1), color-mix(in srgb, var(--schein-fleck-1) 60%, transparent));
+}
+
+.tour-film .film-haken-strich {
+  stroke-dasharray: 20;
+  transition: stroke-dashoffset 400ms var(--kurve) 120ms;
+}
+
+.tour-film .film-zeiger {
+  transition:
+    opacity 400ms var(--kurve),
+    transform 1000ms var(--kurve);
+}
+
+/* Der Druck: einmal kurz zusammen und zurueck, wie ein Finger auf dem Knopf. */
+.tour-film .film-druck {
+  animation: film-druck 260ms ease-out;
+}
+@keyframes film-druck {
+  40% { scale: 0.8; }
+}
+
+.tour-film .film-unterzeile {
+  animation: film-unterzeile 700ms var(--kurve) both;
+}
+@keyframes film-unterzeile {
+  from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.tour-film .film-fortschritt {
+  animation-name: film-fortschritt;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes film-fortschritt {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-film *,
+  .tour-film *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- Dritte Fassung (2026-10-16): Rahmen, Leiste, Ende --------------------- */
+
+/* Das Ende: der Film verblasst ueber 1,2 s, waehrend darunter die Wahl
+   aufgeht (components/willkommen.tsx). Kein Schnitt. */
+.tour-film.film-ende {
+  transition:
+    opacity 1200ms cubic-bezier(0.4, 0, 0.2, 1),
+    filter 1200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Die Leiste der Anwendung gleitet herein; ihre helle Pille gleitet von
+   Punkt zu Punkt, so wie man durch die Anwendung geht. */
+.tour-film .film-leiste {
+  transition:
+    opacity 700ms var(--kurve),
+    transform 900ms var(--kurve);
+}
+.tour-film .film-leiste-pille {
+  transition: top 700ms var(--kurve);
+}
+
+/* Der Rahmen um die Fundstelle springt mit dem Feld, das gerade gelesen wird. */
+.tour-film .film-fundstelle {
+  transition:
+    top 380ms var(--kurve),
+    width 380ms var(--kurve),
+    opacity 400ms var(--kurve);
+}
+
+/* Die neue Rechnung oeffnet sich oben in der Tabelle. */
+.tour-film .film-neuezeile {
+  transition: max-height 600ms var(--kurve);
+}
+
+/* Der geteilte Balken der Ausgaben waechst einmal auf. */
+.tour-film .film-balken-teil {
+  transition: width 1100ms var(--kurve) 1200ms;
+}
+
+/* "Gesucht wird: ..." wechselt mit einem kurzen Einblenden. */
+.tour-film .film-einblenden {
+  animation: film-einblenden 360ms var(--kurve) both;
+}
+@keyframes film-einblenden {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- Lebhafter (2026-10-16) ------------------------------------------------ */
+
+/* Teile federn: die Kurve schiesst leicht ueber das Ziel und kommt zurueck.
+   Nur fuer die Lage (transform); Deckkraft und Schaerfe bleiben ruhig. */
+.tour-film .film-lage {
+  transition:
+    opacity 600ms var(--kurve),
+    filter 600ms var(--kurve),
+    transform 760ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Eine Seite schwenkt herein und hinaus. */
+.tour-film .film-seite {
+  transition:
+    opacity 800ms var(--kurve),
+    filter 800ms var(--kurve),
+    transform 1000ms var(--kurve);
+}
+
+/* Die Kamera faehrt waehrend der Szene langsam heran. `scale` statt
+   `transform`, damit sie sich mit dem Schwenk der Seite verbindet. */
+.tour-film .film-kamera {
+  animation: film-kamera 14000ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  transform-origin: 50% 30%;
+}
+@keyframes film-kamera {
+  from { scale: 1; }
+  to { scale: 1.035; }
+}
+
+/* Marken und Auswahl springen auf. */
+.tour-film .film-pop {
+  animation: film-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes film-pop {
+  from { opacity: 0; scale: 0.85; }
+  to { opacity: 1; scale: 1; }
+}
+
+/* Die Welle, wo der Zeiger drueckt. */
+.tour-film .film-welle {
+  animation: film-welle 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.tour-film .film-welle-spaet {
+  animation-delay: 1950ms;
+}
+@keyframes film-welle {
+  from { opacity: 0.9; scale: 0.7; }
+  to { opacity: 0; scale: 1.35; }
+}
+
+.tour-film .film-zeiger-loslassen {
+  transition: opacity 400ms var(--kurve);
+}
+
+/* Der Satz unter dem Gruss folgt dem Gruss. */
+.tour-film .film-gruss-zeile {
+  animation: willkommen-auftauchen 800ms var(--kurve) 1100ms both;
+}
+
+/* Das Ende: die Buehne verblasst und kommt dabei ein wenig naeher, darunter
+   steht gleich die echte Zentrale. */
+.tour-film .film-ausklang {
+  transition:
+    opacity 1000ms cubic-bezier(0.4, 0, 0.2, 1),
+    filter 1000ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1000ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- Die Frage vor dem Film (components/willkommen.tsx) -------------------- */
+
+.ankunft-frage {
+  transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ankunft-cursor {
+  animation: film-blinken 900ms steps(1) infinite;
+}
+.ankunft-wahl {
+  transition: opacity 700ms var(--kurve), translate 700ms var(--kurve);
+}
+
+/* Das Farbband ueber dem fertig getippten Satz: dieselben Farben wie am
+   Gruss des Willkommensbildschirms (`.willkommen-gruss`), aber es beginnt
+   mitten im Farbteil statt im durchsichtigen - der Text ist ja schon da und
+   soll nicht verschwinden. Es laeuft ueber die Schrift und laesst sie in der
+   Textfarbe stehen. */
+.ankunft-band {
+  color: transparent;
+  background-image: linear-gradient(
+    to right,
+    var(--color-text) 0%, var(--color-text) 33.33%,
+    var(--schein-fleck-1) 40%, var(--schein-fleck-3) 46%, var(--schein-fleck-4) 52%, var(--schein-fleck-2) 58%,
+    var(--color-text) 66.67%, var(--color-text) 100%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+  animation: willkommen-band 1400ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+/* --- Die Leiste zwischen den Seiten (2026-10-16) --------------------------- */
+
+.tour-film .film-leiste {
+  transition:
+    opacity 450ms var(--kurve),
+    transform 550ms var(--kurve);
+}
+.tour-film .film-leiste-pille {
+  transition: top 380ms var(--kurve);
+}
+/* Die Seite rueckt fuer die Leiste zur Seite, im selben Takt wie sie. */
+.tour-film .film-seitenflaeche {
+  transition: transform 550ms var(--kurve);
+}
+.tour-film .film-satz {
+  transition: translate 550ms var(--kurve);
+}
+.tour-film .film-leiste-zeiger {
+  transition:
+    left 700ms var(--kurve),
+    top 700ms var(--kurve),
+    opacity 300ms var(--kurve);
+}
+
+/* --- Die Tour als Spiel (2026-10-16) ---------------------------------------- */
+
+/* Was der Vermieter selbst tun soll, pulsiert mit einem Navy-Ring. */
+.tour-film .film-hinweis {
+  animation: film-hinweis 1600ms ease-in-out infinite;
+}
+@keyframes film-hinweis {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-navy) 0%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-navy) 22%, transparent); }
+}
+
+/* Die Rechnung wartet rechts unten und wippt, bis man sie greift. */
+.tour-film .film-wippen {
+  animation: film-wippen 1800ms ease-in-out infinite;
+}
+@keyframes film-wippen {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+/* Der Fortschritt als Strich. Die Fuellung waechst je Schritt um 600ms;
+   darueber laeuft im Takt des Abtasters (app/globals.css, 2600ms) ein Licht,
+   damit der Strich auch beim Lesen weiterzugehen scheint. */
+.tour-film .film-strich {
+  position: relative;
+  height: 6px;
+  margin: 0 var(--spacing-a2);
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+.tour-film .film-strich-fuellung {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-navy);
+  transition: width 600ms var(--kurve);
+}
+.tour-film .film-strich-licht {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -120px;
+  width: 120px;
+  background: linear-gradient(90deg, transparent, #4f8cd6 50%, transparent);
+  animation: film-strich-licht 2600ms ease-in-out infinite;
+}
+@keyframes film-strich-licht {
+  0% { left: -120px; }
+  100% { left: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-film .film-strich-licht { animation: none; opacity: 0; }
+}
+html[data-bewegung="aus"] .tour-film .film-strich-licht { animation: none; opacity: 0; }
+
+/* Das Textfeld rueckt fuer die Leiste mit. */
+.tour-film .film-satz {
+  transition: translate 550ms var(--kurve), opacity 500ms var(--kurve);
+}
+
+/* Der Abschied: die Wortmarke baut sich auf (tour-film.tsx, `Abschied`).
+   Erst waechst die Dachlinie vom First nach aussen, dann tritt das Wort aus
+   der Unschaerfe und zieht die Sperrung zusammen, zuletzt ein leises
+   Leuchten. Ohne Bewegung steht die Marke gleich fertig da. */
+.tour-film .film-marke svg {
+  animation: film-marke-dach 1100ms var(--kurve) 200ms both;
+}
+.tour-film .film-marke svg + span {
+  animation: film-marke-wort 1200ms var(--kurve) 900ms both;
+}
+.tour-film .film-marke {
+  animation: film-marke-leuchten 2400ms ease-out 1800ms both;
+}
+@keyframes film-marke-dach {
+  from { clip-path: inset(0 50% 0 50%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes film-marke-wort {
+  from { opacity: 0; filter: blur(6px); letter-spacing: 0.7em; margin-right: -0.7em; }
+  to { opacity: 1; filter: blur(0); letter-spacing: 0.28em; margin-right: -0.28em; }
+}
+@keyframes film-marke-leuchten {
+  from { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--wortmarke-dach) 70%, transparent)); }
+  to { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--wortmarke-dach) 40%, transparent)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-film .film-marke,
+  .tour-film .film-marke svg,
+  .tour-film .film-marke svg + span { animation: none; }
+}
+html[data-bewegung="aus"] .tour-film .film-marke,
+html[data-bewegung="aus"] .tour-film .film-marke svg,
+html[data-bewegung="aus"] .tour-film .film-marke svg + span { animation: none; }

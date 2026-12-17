@@ -1,0 +1,22 @@
+-- =============================================================================
+-- Freigabezustand: 'final' heisst jetzt 'geprueft'
+--
+-- ADR 0002 legt drei Zustaende fest, zweimal woertlich: entwurf, geprueft,
+-- versendet. Der Uebergang zu geprueft ist dort ausdruecklich eine Handlung
+-- des Vermieters, keine Systemfolge. AGENTS.md Regel 8 wiederholt das.
+--
+-- Das Schema fuehrte stattdessen 'final'. Das ist derselbe Zustand unter
+-- einem Namen, der nach Systemzustand klingt statt nach der Handlung eines
+-- Menschen. Genau diese Handlung ist die Haftungsgrenze des Produkts.
+--
+-- Heute verweist keine Zeile auf den Wert, die Umbenennung ist deshalb billig.
+-- Nach der ersten echten Abrechnung waere sie es nicht mehr.
+--
+-- Der vierte Zustand 'ersetzt' bleibt. Er kommt in ADR 0002 nicht vor, wird
+-- aber gebraucht: eine korrigierte Abrechnung erzeugt eine neue und setzt die
+-- alte auf ersetzt. Das ist kein Freigabeschritt, sondern ein Vermerk.
+--
+-- Als neue Migration, nicht als Aenderung an 0001 (AGENTS.md Regel 4).
+-- =============================================================================
+
+alter type abrechnungsstatus rename value 'final' to 'geprueft';

@@ -1,0 +1,76 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Betriebskostenabrechnung: Geheimnisse und lokale Belege/Exporte
+.env
+.env*.local
+# Ohne abschliessenden Schraegstrich: /testdaten/ trifft nur ein Verzeichnis.
+# Am 2026-09-07 ist eine Verknuepfung dieses Namens in einen Commit geraten,
+# weil sie kein Verzeichnis ist und die Regel deshalb nicht griff.
+/testdaten
+*.pdf
+
+# Bilddateien. Ein abfotografierter Mietvertrag oder eine Rechnung als .jpg
+# fiel bis zum 2026-09-01 durch kein Netz; ADR 0018 und docs/STAND.md fuehren
+# das als offenen Punkt. Bewusst ohne Ausnahme fuer /public/: eine versehentlich
+# dort abgelegte Aufnahme waere sonst wieder eingecheckt. Ein echtes
+# Oberflaechenbild kommt mit "git add -f" hinein, also als Handlung.
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.heic
+*.heif
+*.tif
+*.tiff
+*.bmp
+
+# Sicherungsdateien der Erfassung. Der Browser legt Downloads je nach
+# Einstellung hier ab; sie enthalten echte Objekt- und Belegdaten.
+# Zusaetzlich mechanisch geprueft in scripts/pruefe-keine-erfassungsdaten.mjs.
+hausverwaltung-sicherung-*.json
+
+# Sicherung, die scripts/einrichten.mjs vor jeder Aenderung anlegt.
+# Gehoert dem Klon, nicht dem Repository.
+.claude/settings.json.vor-einrichten

@@ -1,0 +1,910 @@
+{
+  "$comment": "Wie Verteilerschluessel und Kostenarten auf echten Blaettern heissen. Gemessen am 2026-09-14 an den neun eigenen Betriebskostenabrechnungen und den zwei Messdienstpaketen des Bestands, nicht am Schreibtisch erfunden. Das Feld `gesehen` nennt je Eintrag die Aufnahme, an der er entstanden ist — dieselbe Zusage wie in synonyme.json (ADR 0084). Am 2026-09-28 ergänzt an 24 digital erzeugten Abrechnungen des Bestands (objego-…) und an öffentlich einsehbaren Abrechnungen, Vorlagen, Bescheiden und Messdienstseiten; dort nennt `gesehen` die Adresse ohne https://. Welche Quellen zählen, sagt ADR 0214.\n\nHier deutet KEIN Modell. Regel 3 und derselbe Grund wie in objektzuordnung.ts: ein Modell hat den Text gelesen, und was auf dem Blatt steht, ist Extraktion. Was daraus folgt, ist es nicht. Der Schluessel entscheidet, WIE ein Betrag verteilt wird.\n\nWas hier NICHT steht, ist kein Mangel, sondern der ehrliche Ausgang: keine Zuordnung moeglich, der Vermieter entscheidet. Ein erfundener Eintrag ist teurer als ein fehlender — er sieht aus wie eine Antwort.",
+
+  "schluessel": {
+    "wohnflaeche": {
+      "worte": [
+        "fläche",
+        "flaeche",
+        "wohnfläche",
+        "nutzfläche",
+        "m² nutzfläche",
+        "m2 nutzfläche",
+        "qm",
+        "nach qm",
+        "nach wohnfläche",
+        "nach fläche"
+      ],
+      "hinweis": "Auf allen vier gemessenen Abrechnungen steht in der Spalte Umlageschlüssel schlicht \"Fläche\", nicht \"Wohnfläche\". Wer nur das lange Wort führt, trifft keines der Blätter.",
+      "gesehen": ["IMG_9445", "IMG_9449", "IMG_9452", "IMG_9504"]
+    },
+    "personen": {
+      "worte": ["personen", "pers.", "nach personen", "personenzahl", "kopfteile"],
+      "gesehen": ["IMG_9445", "IMG_9449", "IMG_9452"]
+    },
+    "einheiten": {
+      "worte": [
+        "nutzeinheiten",
+        "wohneinheiten",
+        "wohneinheit",
+        "stk.ne",
+        "nach einheiten",
+        "je wohnung",
+        "anzahl der wohnungen"
+      ],
+      "hinweis": "Das lange Wort ist eindeutig, das kurze nicht — siehe mehrdeutig. „Wohneinheit“ in der Einzahl seit ADR 0400: so stand es zweimal auf der Abrechnung aus #941 (Kabel- und Müllgebühren), und nur die Mehrzahl war bekannt.",
+      "gesehen": ["IMG_9445", "IMG_9449", "IMG_9452", "IMG_9508", "Testlauf 2026-10-08, Abrechnung eines Hauses mit 13 Einheiten (#941)"]
+    },
+    "verbrauch": {
+      "worte": ["verbrauch", "nach verbrauch", "verbrauchsanteil", "kwh", "gemessener verbrauch"],
+      "gesehen": ["IMG_9504", "IMG_9508"]
+    },
+    "externe_abrechnung": {
+      "worte": ["messgeräte", "messgeraete", "externe abrechnung", "laut messdienst"],
+      "hinweis": "Nach ADR 0101. Die Miete der Heizkostenverteiler wird nach der Zahl der Geräte je Wohnung verteilt — 33,00 Messgeräte im Haus, 10,00 in einer Wohnung. Dafür hat das Enum keinen eigenen Wert und braucht auch keinen: eine Verteilung nach Gerätezahl ist immer die Rechnung eines Dienstleisters, und der Betrag je Wohnung steht bereits auf dem Blatt. Genau das heißt externe_abrechnung (ADR 0020). Vorbelegt wird der Schlüssel trotzdem nur, wenn die Beträge je Wohnung wirklich gelesen wurden — das prüft vorlagen() in lib/umlagepraxis.ts. „Heizk. Abr.“ und „Heizkostenabrechnung“ stehen seit ADR 0400 unter schluessel_genau.",
+      "gesehen": ["IMG_9504", "IMG_9508", "Testlauf 2026-10-08, Abrechnung eines Hauses mit 13 Einheiten (#941)"]
+    },
+    "miteigentumsanteile": {
+      "worte": ["miteigentumsanteile", "miteigentumsanteil", "mea", "nach mea", "tausendstel"],
+      "hinweis": "Steht auf den gemessenen Blättern nur in der Legende der Umlageschlüssel und in keiner Zeile der Tabelle. Aufgenommen, weil die Legende ihn als benutzbar führt.",
+      "gesehen": ["IMG_9445", "IMG_9449", "IMG_9452"]
+    }
+  },
+
+  "schluessel_mehrdeutig": {
+    "einheiten": {
+      "kandidaten": ["verbrauch", "einheiten"],
+      "warum": "Gemessen in beide Richtungen. Beim Messdienst meint \"Einheiten\" die Verbrauchseinheiten der Heizkostenverteiler — in einer Zeile stehen 8.557,20 davon, also kein Wohnungszähler. Bei der Treppenhausreinigung meint \"Nutzeinheiten\" drei Wohnungen. Dasselbe Wort, zwei Schlüssel, und welcher gilt, sagt erst die Bezugsgröße daneben.",
+      "gesehen": ["IMG_9504", "IMG_9445"]
+    },
+    "m²": {
+      "kandidaten": ["wohnflaeche", "verbrauch"],
+      "warum": "Beim Messdienst steht \"m²\" auch in den Verbrauchszeilen für Warm- und Kaltwasser, wo die Bezugsgröße tatsächlich Kubikmeter Wasser ist und das hochgestellte Zeichen verlesen wurde. Fläche und Wasserverbrauch sind damit im selben Zeichen.",
+      "gesehen": ["IMG_9504"]
+    },
+    "einh.": {
+      "kandidaten": ["verbrauch", "einheiten"],
+      "warum": "„Einh.“ kann Einheiten des Objekts oder Verbrauchseinheiten eines Messdienstes meinen. Welcher Verteilerschlüssel gilt, wählen Sie selbst.",
+      "gesehen": ["Testlauf 2026-10-08, Abrechnung eines Hauses mit 13 Einheiten (#941)"]
+    }
+  },
+
+  "schluessel_genau": {
+    "externe_abrechnung": {
+      "worte": ["heizk. abr.", "heizkostenabrechnung", "lt. heizkostenabrechnung", "laut heizkostenabrechnung"],
+      "hinweis": "Seit ADR 0400. Nur als ganzer Text: die Heizkosten verteilt dann die Abrechnung des Messdienstes. Ein längerer Text wie „Heizkostenabrechnung nach Verbrauch“ nennt den Schlüssel selbst und geht an die Suche.",
+      "gesehen": ["Testlauf 2026-10-08, Abrechnung eines Hauses mit 13 Einheiten (#941)"]
+    }
+  },
+
+  "schluessel_nicht_abbildbar": {
+    "teilmenge_garagen": {
+      "worte": ["garage", "garagen", "nach garage", "nach garagen", "stellplatz", "stellplätze", "stellplaetze", "tiefgarage", "tiefgaragenstellplatz", "tg-stellplatz"],
+      "hinweis": "Seit ADR 0400. Ein Schlüssel, den keiner der acht Werte des Enums abbildet: „Verteilt nach Garage“ trifft nur die Einheiten mit Garage (5 von 13), `einheiten` gäbe jeder Einheit das Gewicht 1. Gedeutet wird er deshalb nicht; der Vorschlag einer Rechnung nennt ihn mit der Kennung `schluessel_noch_nicht_moeglich`. Seit dem 2026-10-28 (#941) ist er bei der eigenen Abrechnung eine Direktzuordnung, deren Anteile die Einzelblätter tragen (`teilmengeAlsDirektzuordnung`, ADR 0357).",
+      "gesehen": ["Testlauf 2026-10-08, Abrechnung eines Hauses mit 13 Einheiten (#941)"]
+    }
+  },
+
+  "kostenart": {
+    "allgemeinstrom": {
+      "worte": ["allgemeinstrom", "allgemeinstrom, beleuchtung", "treppenhausbeleuchtung", "außenbeleuchtung", "hausstrom", "flurstrom", "strom allgemein", "strom", "stromverbrauch", "strombezug", "stromlieferung"],
+      "hinweis": "„Strom allgemein“ seit ADR 0484: so steht die Zeile zweimal auf den Hausgeldabrechnungen des Testlaufs vom 2026-11-10. „Strom“, „Stromverbrauch“, „Strombezug“ und „Stromlieferung“ seit ADR 0516 (#1726), nur mit Vorbehalt (kostenart_vorbehalt): beim Versorger kann es Allgemeinstrom, der Strom einer Wohnung oder Werkstatt oder der einer Wärmepumpe sein.",
+      "gesehen": [
+        "Testlauf 2026-11-10, Hausgeldabrechnung",
+        "IMG_9445",
+        "IMG_9449",
+        "IMG_9452",
+        "objego-2024-01",
+        "objego-2024-03",
+        "objego-2024-08",
+        "objego-2025-01",
+        "objego-2025-03",
+        "kum-heizkostenabrechnung.de/heizkostenabrechnung-im-detail/",
+        "mieterbund-siegerland.de/infos/sachthemen/nebenkosten/hauptartikel/alle-betriebskostenarten-im-ueberblick",
+        "mvwit.de/mvwitwordpress/wp-content/uploads/Vonovia-Sammelschreiben-Betriebskostenabrechnungen-2016-2018-17-03-20.pdf",
+        "hellohousing.de/wp-content/uploads/2024/04/Beispiel-Nebenkostenabrechnung-von-hellohousing-als-PDF.pdf",
+        "mieterverein-giessen.de/fileadmin/mv_giessen/Download/MusterNebenkostenAbrechnung.pdf"
+      ]
+    },
+    "entwaesserung": { "worte": ["entwässerung", "entwaesserung", "schmutzwasser", "abwasser"], "gesehen": ["IMG_9445", "IMG_9449", "IMG_9452", "objego-2024-01", "objego-2024-08", "objego-2025-01"] },
+    "versicherung_umlegbar": {
+      "worte": [
+        "versicherung",
+        "versicherungen",
+        "haftpflicht",
+        "haftpflichtversicherung",
+        "haftpflichtvers.",
+        "haftpfl.",
+        "haftpfl.v.",
+        "versicherung haftpflicht",
+        "sach- und haftpflichtversicherung",
+        "sach- und haftpflichtversicherungen",
+        "haus- und haftpflichtversicherung",
+        "gebäudeversicherung",
+        "gebaeudeversicherung",
+        "sachversicherung gebäude",
+        "versicherung gebäude",
+        "wohngebäudeversicherung",
+        "wohngebäude-versicherung",
+        "wohngebäude versicherung",
+        "vgb",
+        "feuerversicherung",
+        "feuerversicherungen",
+        "versicherung brand",
+        "brandversicherung",
+        "brandvers.",
+        "feuer/leitungswasser/sturm/hagel",
+        "leitungswasserversicherung",
+        "sturm- und hagelversicherung",
+        "sturmversicherung",
+        "glasversicherung",
+        "gebäudeglas",
+        "glasbruchversicherung",
+        "elementarschadenversicherung",
+        "elementarversicherung",
+        "elementarschäden",
+        "weitere naturgefahren",
+        "haus- und grundbesitzerhaftpflicht",
+        "haus- und grundbesitzer-haftpflicht",
+        "haus- und grundbesitzerhaftpflichtversicherung",
+        "grundbesitzer-haftpflichtvers.",
+        "grundbesitzerhaftpflicht",
+        "grundbesitzer-haftpflicht",
+        "grundbes.haftpfl.",
+        "haus-haftpflicht",
+        "gebäudehaftpflicht",
+        "gebäudehaftpflichtversicherung",
+        "gebäude haftpflicht versicherung",
+        "gewässerschadenhaftpflicht",
+        "gewässerschaden-haftpflicht",
+        "öltankversicherung",
+        "öltank-haftpflicht",
+        "öltankhaftpflicht",
+        "aufzugshaftpflicht",
+        "hausschwammversicherung",
+        "schwammversicherung",
+        "hausbockversicherung"
+      ],
+      "nur_als_ganzes_wort": ["versicherung", "versicherungen", "haftpflicht", "haftpflichtversicherung", "haftpflichtvers.", "haftpfl.", "haftpfl.v.", "versicherung haftpflicht"],
+      "hinweis": "Seit ADR 0486: die Sach- und Haftpflichtversicherungen des Hauses nach § 2 Nr. 13 BetrKV, gesammelt in einer Kostenart. Die Wörter der bisherigen Arten (Sachversicherung Gebäude, Feuerversicherung, Haftpflichtversicherung, Gesammelte Versicherungen) stehen hier; zu jenen führt kein Wort mehr. „Haftpflicht“ zählt am Blatt ohne Vorbehalt nur mit Haus, Gebäude, Grundbesitz, Gewässer, Öltank oder Aufzug; allein, wie „Versicherung“ allein, steht es unter kostenart_vorbehalt. „Wohngebäude“ allein steht auch auf Bescheiden über das Grundstück und zählt deshalb am Blatt nicht; beim Tippen findet es die Art über „Wohngebäudeversicherung“, weil die Suche in beide Richtungen sucht.",
+      "gesehen": [
+        "Testlauf 2026-11-10, Beitragsrechnungen für Wohngebäude und Haus- und Grundbesitzerhaftpflicht",
+        "2026-09-18 20-32",
+        "IMG_9445",
+        "IMG_9449",
+        "IMG_9452",
+        "objego-2024-01",
+        "objego-2024-03",
+        "objego-2024-08",
+        "objego-2025-01",
+        "objego-2025-03",
+        "gesetze-im-internet.de/betrkv/__2.html",
+        "bmgev.de/bk---sach--und-haftpflichtversicherung",
+        "deutschesmietrecht.de/betriebskosten/betriebskostenarten/versicherungen.html",
+        "mieterbund-siegerland.de/infos/sachthemen/nebenkosten/hauptartikel/alle-betriebskostenarten-im-ueberblick",
+        "hausverwaltung-meusel.de/app/download/4504301/Betriebskostenabrechnung_Wohnung_Gewerbe.pdf",
+        "docutain.de/Content/PDF/Muster_Nebenkostenabrechnung.pdf",
+        "mieterverein-giessen.de/fileadmin/mv_giessen/Download/MusterNebenkostenAbrechnung.pdf",
+        "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf",
+        "nrwe.justiz.nrw.de/lgs/siegen/ag_siegen/j2023/17_C_8_22_Urteil_20230127.html"
+      ]
+    },
+    "versicherung_nicht_umlegbar": {
+      "worte": [
+        "mietausfallversicherung",
+        "mietausfall-versicherung",
+        "mietnomadenversicherung",
+        "mietschutz",
+        "mietschutzversicherung",
+        "vermieterrechtsschutz",
+        "mietrechtsschutz",
+        "eigentümerrechtsschutz",
+        "eigentümer-rechtsschutz",
+        "wohnungs- und grundstücks-rechtsschutz",
+        "rechtsschutzversicherung",
+        "rechtsschutz",
+        "reparaturversicherung",
+        "garantieversicherung",
+        "photovoltaikversicherung",
+        "photovoltaik-versicherung",
+        "pv-versicherung",
+        "pv-anlagen-versicherung",
+        "photovoltaikanlagen-versicherung",
+        "pv-allgefahren",
+        "solaranlagenversicherung",
+        "solaranlagen-versicherung",
+        "solarversicherung",
+        "elektronikversicherung",
+        "elektronikversicherung pv",
+        "elektronikversicherung photovoltaik",
+        "elektronikversicherung solaranlage",
+        "bauherrenhaftpflicht",
+        "bauherren-haftpflicht",
+        "bauleistungsversicherung",
+        "bauwesenversicherung",
+        "feuer-rohbauversicherung",
+        "rohbauversicherung",
+        "privathaftpflicht",
+        "privathaftpflichtversicherung",
+        "private haftpflicht",
+        "private haftpflichtversicherung",
+        "hausratversicherung"
+      ],
+      "nur_als_ganzes_wort": ["elektronikversicherung"],
+      "hinweis": "Seit ADR 0486: Policen, die vor allem das Vermögen des Vermieters schützen. „Elektronikversicherung“ ohne Hinweis auf die Solaranlage steht unter kostenart_vorbehalt: eine Elektronikversicherung der Haustechnik kann allen Mietern dienen. Umstrittene Arten (Terror, Vandalismus, Technikversicherung des Aufzugs, Schutzbrief) bekommen kein Wort; der Vermieter wählt.",
+      "gesehen": [
+        "Testlauf 2026-11-10, Elektronikversicherung einer Solaranlage (Notiz 17)",
+        "bmgev.de/bk---sach--und-haftpflichtversicherung",
+        "anwaltonline.com/mietrecht/tipps/1037/betriebskostenarten-kosten-der-sach--und-haftpflichtversicherung",
+        "haufe.de/immobilien/verwaltung/bgh-mietausfallschutz-in-gebaeudeversicherung-ist-umlegbar_258_457334.html",
+        "huk.de/haus-haftung-recht/ratgeber/photovoltaik-versicherung.html",
+        "ruv.de/privatkunden/bauen-wohnen/sichervermieten"
+      ]
+    },
+    "grundsteuer": {
+      "worte": ["grundsteuer", "grundabgaben"],
+      "gesehen": ["IMG_9445", "IMG_9449", "IMG_9452", "objego-2024-01", "objego-2024-03", "objego-2024-08", "objego-2025-01", "objego-2025-03"]
+    },
+    "schornsteinfeger": {
+      "worte": [
+        "kaminfeger",
+        "kaminfeger (betriebskosten)",
+        "schornsteinfeger",
+        "schornsteinreinigung",
+        "kaminkehrer",
+        "schornsteinfegerarbeiten",
+        "kehr- und überprüfungstätigkeiten",
+        "feuerstättenschau"
+      ],
+      "hinweis": "Auf den gemessenen Blättern steht durchgehend \"Kaminfeger (Betriebskosten)\". Der Katalog führt den Begriff nicht; ohne diesen Eintrag bliebe die Zeile auf allen vier Abrechnungen unzugeordnet.",
+      "gesehen": [
+        "IMG_9445",
+        "IMG_9449",
+        "IMG_9452",
+        "IMG_9446",
+        "objego-2024-03",
+        "objego-2025-03",
+        "landkreis-muenchen.de/buergerservice/dienstleistung/kaminkehrerwesen/"
+      ]
+    },
+    "muellbeseitigung": {
+      "worte": ["müllabfuhr", "muellabfuhr", "müllbeseitigung", "abfallentsorgung", "abfall", "müll", "muell", "restmüll", "biomüll", "restabfall", "bioabfall", "leerungsgebühr"],
+      "hinweis": "\"Müll\" allein zaehlt nur als ganzes Wort oder vor einem Grundwort (\"Müllgebühren\", \"Müllkosten\"), nicht am Ende: \"Sperrmüll\" ist zu kurz dafuer.",
+      "gesehen": [
+        "IMG_9445",
+        "IMG_9449",
+        "IMG_9452",
+        "objego-2024-01",
+        "objego-2024-03",
+        "objego-2024-08",
+        "objego-2025-01",
+        "objego-2025-03",
+        "stadt-koeln.de/service/produkte/00567/index.html",
+        "docutain.de/Content/PDF/Muster_Nebenkostenabrechnung.pdf",
+        "hellohousing.de/wp-content/uploads/2024/04/Beispiel-Nebenkostenabrechnung-von-hellohousing-als-PDF.pdf",
+        "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"
+      ]
+    },
+    "gebaeudereinigung": {
+      "worte": ["treppenhausreinigung", "gebäudereinigung", "hausreinigung", "ungezieferbekämpfung", "treppenreinigung", "ungezieferbeseitigung"],
+      "gesehen": [
+        "IMG_9445",
+        "IMG_9449",
+        "IMG_9452",
+        "IMG_9446",
+        "objego-2024-01",
+        "objego-2024-08",
+        "objego-2025-01",
+        "gesetze-im-internet.de/betrkv/__2.html",
+        "content.cdn.immowelt.com/iw_ratgeber2/PDF/muster_betriebskostenabrechnung_immowelt.pdf",
+        "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"
+      ]
+    },
+    "heizung_wartung": {
+      "worte": ["wartung heizung", "heizungswartung", "wartung der heizungsanlage", "wartung der heizanlage", "wartung heizungsanlage", "durchlauferhitzer gereinigt", "wartung durchlauferhitzer", "thermenwartung", "wartung therme", "kundendienst am gas-brennwertgerät", "kundendienst am brennwertgerät", "kundendienst am gerät", "kundendienst am heizkessel", "kundendienst am gasheizkessel", "kundendienstmonteur", "wartung an gasheizkessel", "wartung gasheizkessel", "wartung an heizkessel", "wartung heizkessel", "wartung am brennwertgerät", "wartung brennwertgerät", "wartung am gas-brennwertgerät", "wartung gas-brennwertgerät", "kesselwartung"],
+      "hinweis": "Der Katalog führt diese Position als klaerung_erforderlich. Die Zuordnung loest die Rückfrage nicht auf, sie führt sie herbei — das ist der Zweck. \"Wartung Heizungsanlage\" seit ADR 0372: so steht der Posten unter den Heiznebenkosten einer Messdienstabrechnung (\"Wartung Wartung Heizungsanlage\"), und ohne Kostenart vergliche er mit keiner Rechnung. Eindeutig wie \"Wartung der Heizungsanlage\", nur ohne Artikel. Kundendienst am Gerät, Heizkessel, Brennwertgerät und Kundendienstmonteur seit ADR 0484 (Punkt 8), von den Rechnungen eines Heizungsbetriebs im Testlauf vom 2026-11-10. Heizkessel und Brennwertgerät nur in einer Wendung mit Wartung oder Kundendienst, nie allein: allein stehen sie auch auf der Rechnung über einen neuen Kessel (Durchsicht vom 2026-11-11). Nennt die Zeile Lieferung, Montage, Demontage, Austausch oder Einbau, ist es keine Wartung (geraetetausch). Die Abgasmessung steht bewusst nicht hier: sie ist Heizkosten oder Schornsteinfeger (kostenart_mehrdeutig).",
+      "gesehen": [
+        "Testlauf 2026-11-10, Kundendienst an Gas-Brennwertgerät, Durchlauferhitzer und Gasheizkessel",
+        "Testlauf 2026-10-12, Heizkostenabrechnung eines Messdienstes aus dem Bestand",
+        "IMG_9445",
+        "IMG_9449",
+        "IMG_9452",
+        "IMG_9446",
+        "objego-2024-01",
+        "objego-2024-08",
+        "objego-2025-01",
+        "objego-2025-03",
+        "nebenkosten-berechnen.de/images/dokumente/Heizkostenabrechnung-Muster.pdf",
+        "umweltbundesamt.de/system/files/medien/378/publikationen/heizkostenabrechnung_muster_0.pdf",
+        "minol.de/wp-content/uploads/sites/9/2025/08/Minol-Muster-Abrechnung-aller-Nutzer-mit-Gesamtabrechnung-des-Gebaeudes.pdf"
+      ]
+    },
+    "rauchwarnmelder_wartung": {
+      "worte": [
+        "funktionsprüfung rauchwarnmelder",
+        "funktionsprüfung rauchwarn-melder",
+        "wartung rauchwarnmelder",
+        "prüfung rauchwarnmelder",
+        "rauchwarnmelder wartung",
+        "service rauchwarnmelder",
+        "rauchwarnmelderservice",
+        "rauchmelderwartung",
+        "wartung rauchmelder",
+        "rauchmelder wartung",
+        "rwm",
+        "ferninspektion",
+        "rauchwarnmelder gemäß din 14676",
+        "rauchwarnmelder nach din 14676"
+      ],
+      "hinweis": "Die zweite Form mit Trennstrich ist gemessen und kein Schreibfehler: das Modell gibt den Umbruch des Blattes als \"Rauchwarn-melder\" zurück. Ohne sie bleibt die Zeile auf beiden Lohnkostenblättern unzugeordnet. „RWM“ und „Ferninspektion“ stehen so auf der Wartungsrechnung der Rauchwarnmelder (Lasse, 2026-10-16, #1192). „RWM“ zählt nur als eigenes Wort: kürzer als acht Zeichen zählt kein Wort am Ende eines anderen, und am Anfang nur vor „kosten“ oder „gebühr“.",
+      "gesehen": [
+        "2026-10-15 Wartungsrechnung Rauchwarnmelder",
+        "2026-09-18 20-32",
+        "IMG_9446",
+        "IMG_9450",
+        "objego-2024-01",
+        "objego-2024-03",
+        "objego-2024-08",
+        "objego-2025-01",
+        "objego-2025-03",
+        "content.cdn.immowelt.com/iw_ratgeber2/PDF/muster_betriebskostenabrechnung_immowelt.pdf",
+        "nrwe.justiz.nrw.de/lgs/bochum/lg_bochum/j2023/9_S_123_22_Urteil_20230526.html"
+      ]
+    },
+    "heizung": {
+      "worte": [
+        "grundkosten heizung",
+        "verbrauchskosten heizung",
+        "heizung",
+        "heizkosten",
+        "brennstoffkosten",
+        "fernwärme",
+        "wärmelieferung",
+        "brennstoff",
+        "heizenergie",
+        "heiznebenkosten",
+        "weitere heizungsbetriebskosten",
+        "betriebsstrom heizung",
+        "erdgas",
+        "erdgasverbrauch",
+        "erdgaslieferung",
+        "gasverbrauch",
+        "gaslieferung",
+        "gasbezug"
+      ],
+      "hinweis": "Die Gaswörter seit ADR 0516 (#1726), nur mit Vorbehalt (kostenart_vorbehalt): Gas kann auch die Etagenheizung einer Wohnung sein. „Gas“ allein steht bewusst nicht hier: es steht auch in „Gas-Brennwertgerät“ einer Wartung oder eines Austauschs.",
+      "gesehen": [
+        "IMG_9504",
+        "objego-2024-01",
+        "objego-2024-03",
+        "objego-2025-01",
+        "objego-2025-03",
+        "bmgev.de/mietrecht/tipps-a-z/artikel/heizkostenabrechnung",
+        "kum-heizkostenabrechnung.de/heizkostenabrechnung-im-detail/",
+        "content.cdn.immowelt.com/iw_ratgeber2/PDF/muster_betriebskostenabrechnung_immowelt.pdf",
+        "mh-hausverwaltung.de/wp-content/uploads/2020/04/Betriebs-und-Heizkostenabrechnung-Muster.pdf",
+        "nebenkosten-berechnen.de/images/dokumente/Heizkostenabrechnung-Muster.pdf",
+        "umweltbundesamt.de/system/files/medien/378/publikationen/heizkostenabrechnung_muster_0.pdf",
+        "techem.com/content/dam/techem/downloads/produkte/Muster-Einzelabrechnung-Heizkostenabrechnung.pdf",
+        "ista.com/fileadmin/media_ista/germany_de/Dokumente/Dienstleistungen_Technik/Heizkostenabrechnung/Heizkostenabrechnung_Muster_2025.pdf",
+        "minol.de/wp-content/uploads/sites/9/2025/08/Minol-Muster-Abrechnung-aller-Nutzer-mit-Gesamtabrechnung-des-Gebaeudes.pdf",
+        "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"
+      ]
+    },
+    "warmwasser": {
+      "worte": [
+        "grundkosten warmwasser",
+        "verbrauchskosten warmwasser",
+        "warmwasser",
+        "warmwasserversorgung",
+        "warmwasserbereitung",
+        "wassererwärmung"
+      ],
+      "gesehen": [
+        "IMG_9504",
+        "bmgev.de/mietrecht/tipps-a-z/artikel/heizkostenabrechnung",
+        "kum-heizkostenabrechnung.de/heizkostenabrechnung-im-detail/"
+      ]
+    },
+    "wasserversorgung": {
+      "worte": [
+        "verbrauchskosten kaltwasser",
+        "kaltwasser",
+        "wasserversorgung",
+        "frischwasser",
+        "trinkwasser",
+        "wassergeld",
+        "wasser"
+      ],
+      "hinweis": "„Wasser“ allein seit ADR 0484 (Punkt 8), an einer Zeile und im Abschnitt der Einzelaufstellung eines Versorgers. Im Briefkopf zählt es nie: dort ist es ein Gewerkwort (gewerkwoerter), und gedeutet wird der Briefkopf über gewerk_im_briefkopf.",
+      "gesehen": [
+        "Testlauf 2026-11-10, Rechnung der Stadtwerke über Wasser und Abwasser",
+        "IMG_9504",
+        "objego-2024-01",
+        "objego-2024-08",
+        "objego-2025-01",
+        "hamburgwasser.de/service/preise-und-informationen/tarife-und-gebuehren",
+        "mieterbund-siegerland.de/infos/sachthemen/nebenkosten/hauptartikel/alle-betriebskostenarten-im-ueberblick",
+        "hellohousing.de/wp-content/uploads/2024/04/Beispiel-Nebenkostenabrechnung-von-hellohousing-als-PDF.pdf"
+      ]
+    },
+    "messdienst": {
+      "worte": [
+        "abrechnungsservice kaltwasser",
+        "abrechnungsservice heizung",
+        "abrechnungsservice warmwasser",
+        "messdienst",
+        "ablesung",
+        "kosten der berechnung und aufteilung",
+        "kosten der heizkostenabrechnung",
+        "abrechnung kaltwasser",
+        "einzelabrechnung bei funksystem",
+        "liegenschaftsgebühr",
+        "unterjähriger verbrauchswerte",
+        "unterjährige verbrauchswerte",
+        "unterjährige verbrauchsinformation",
+        "verbrauchsinformation",
+        "fernauslesung",
+        "datensammlung fernauslesung",
+        "wärmedienst",
+        "wärmedienst für heizkostenverteiler",
+        "aufteilung der kohlendioxidkosten",
+        "aufteilung der co2-kosten",
+        "co2-kostenaufteilung",
+        "erweiterte informationen in der abrechnung"
+      ],
+      "hinweis": "Nur mit genanntem Gewerk. Ein blosser \"Abrechnungsservice\" ohne Gewerk gehoert zu abrechnungsdienst und damit in die Rueckfrage — er kann auch die Gebuehr fuer die WEG-Jahresabrechnung sein. Seit ADR 0484 (Punkt 5 und 8) die Leistungen der Dienstleistungsrechnung eines Messdienstes, Testlauf 2026-11-10. Zwei Vorsichten: „Heizkostenverteiler“ allein steht nicht hier, sonst trifft es die Gerätemiete; nur die ganze Wendung „Wärmedienst für Heizkostenverteiler“. Und „Kohlendioxidkosten“ allein auch nicht: auf einer Heizkostenabrechnung sind das die Kosten selbst, nicht ihre Aufteilung. Ob die Aufteilung der CO2-Kosten mit den Heizkosten umgelegt werden darf, ist ungeklärt und nicht geprüft.",
+      "gesehen": [
+        "Testlauf 2026-11-10, Dienstleistungsrechnung eines Messdienstes",
+        "IMG_9504",
+        "IMG_9508",
+        "as-gmbh.de/wissenswertes/fragen-zur-abrechnung/umlagefaehigkeit-der-abrechnungskosten",
+        "kum-heizkostenabrechnung.de/heizkostenabrechnung-im-detail/",
+        "brunata-metrona.de/downloads/allgemein/m/BRUNATA_Abrechnung_Erlaeuterungen.pdf"
+      ]
+    },
+    "abrechnungsdienst": { "worte": ["abrechnungsdienst", "abrechnungsservice", "abrechnungskosten"], "gesehen": ["IMG_9502"] },
+    "hauswart": {
+      "worte": ["hauswart", "hausmeister", "hausmeisterdienst"],
+      "hinweis": "Der Katalog fuehrt die Position als klaerung_erforderlich, sie laeuft damit ohnehin in die Rueckfrage — ein Eintrag hier entscheidet nichts, er benennt nur. Bis zum 2026-09-28 ohne Messung aufgenommen.",
+      "gesehen": [
+        "objego-2024-01",
+        "mieterbund-siegerland.de/infos/sachthemen/nebenkosten/hauptartikel/alle-betriebskostenarten-im-ueberblick",
+        "gesetze-im-internet.de/betrkv/__2.html"
+      ]
+    },
+    "messgeraetemiete_heizung": {
+      "worte": ["miete heizkostenverteiler", "miete heizkostenverteiler (heizung)", "miete wärmezähler", "kosten geräte hzg"],
+      "gesehen": [
+        "IMG_9504",
+        "IMG_9508",
+        "ista.com/fileadmin/media_ista/germany_de/Dokumente/Dienstleistungen_Technik/Heizkostenabrechnung/Heizkostenabrechnung_Muster_2025.pdf"
+      ]
+    },
+    "messgeraetemiete_warmwasser": {
+      "worte": ["miete warmwasserzähler", "miete warmwasserzähler (warmwasser)", "kosten geräte ww"],
+      "gesehen": [
+        "Testlauf 2026-10-12, Heizkostenabrechnung eines Messdienstes aus dem Bestand",
+        "ista.com/fileadmin/media_ista/germany_de/Dokumente/Dienstleistungen_Technik/Heizkostenabrechnung/Heizkostenabrechnung_Muster_2025.pdf"
+      ]
+    },
+    "messgeraetemiete_kaltwasser": {
+      "worte": ["miete kaltwasserzähler", "miete kaltwasserzähler (kaltwasser)"],
+      "gesehen": ["Testlauf 2026-10-12, Heizkostenabrechnung eines Messdienstes aus dem Bestand"]
+    },
+    "gartenpflege": {
+      "worte": [
+        "gartenpflege",
+        "gartenarbeit",
+        "gartenarbeiten",
+        "grünpflege",
+        "außenanlagen rasenfläche",
+        "außenanlagen heckenschnitt",
+        "außenanlagen gehölzfläche"
+      ],
+      "hinweis": "\"Außenanlagen\" allein steht bewusst nicht hier: es kann auch Reinigung oder Beleuchtung der Außenflächen sein.",
+      "gesehen": [
+        "objego-2024-01",
+        "mh-hausverwaltung.de/wp-content/uploads/2020/04/Betriebs-und-Heizkostenabrechnung-Muster.pdf",
+        "mvwit.de/mvwitwordpress/wp-content/uploads/Vonovia-Sammelschreiben-Betriebskostenabrechnungen-2016-2018-17-03-20.pdf",
+        "hellohousing.de/wp-content/uploads/2024/04/Beispiel-Nebenkostenabrechnung-von-hellohousing-als-PDF.pdf",
+        "nrwe.justiz.nrw.de/lgs/essen/lg_essen/j2023/15_S_145_22_Urteil_20230822.html"
+      ]
+    },
+    "rauchwarnmelder_miete": {
+      "worte": ["rauchwarnmelder miete", "gerätemiete rauchwarnmelder", "miete rauchwarnmelder", "rauchmelder miete", "miete rauchmelder"],
+      "hinweis": "Der Katalog fuehrt die Miete als nicht umlagefaehig. Ein Vorschlag hier ist deshalb kein Freibrief, sondern loest die Pruefung aus.",
+      "gesehen": ["objego-2024-01", "objego-2024-08", "2026-09-18 20-32"]
+    },
+    "niederschlagswasser": {
+      "worte": [
+        "niederschlagswasser",
+        "niederschlagwasser",
+        "regenwasser",
+        "oberflächenentwässerung"
+      ],
+      "hinweis": "\"Oberflächenentwässerung\" endet auf \"entwässerung\" und ist trotzdem Regenwasser; der längere Eintrag hält es fest. Die Sammelgebühren für Schmutz- und Regenwasser stehen unter kostenart_mehrdeutig.",
+      "gesehen": [
+        "objego-2024-01",
+        "objego-2024-03",
+        "objego-2025-01",
+        "objego-2025-03",
+        "mieterbund-siegerland.de/infos/sachthemen/nebenkosten/hauptartikel/alle-betriebskostenarten-im-ueberblick"
+      ]
+    },
+    "strassenreinigung": {
+      "worte": ["winterdienst", "straßenreinigung", "strassenreinigung"],
+      "gesehen": ["objego-2024-01", "stadt-koeln.de/service/produkte/00567/index.html", "gesetze-im-internet.de/betrkv/__2.html"]
+    },
+    "wartung_unbestimmt": {
+      "worte": ["wartung techn. einrichtungen", "wartung technischer einrichtungen"],
+      "hinweis": "Welches Gewerk gewartet wird, steht nicht da. Genau dafuer fuehrt der Katalog die Position mit Rueckfrage.",
+      "gesehen": ["objego-2024-01", "objego-2025-01"]
+    },
+    "heizung_warmwasser_verbunden": { "worte": ["verbundene anlagen"], "gesehen": ["bmgev.de/mietrecht/tipps-a-z/artikel/heizkostenabrechnung"] },
+    "aufzug": {
+      "worte": ["aufzug", "aufzugsanlagen", "fahrstuhl", "fahrstuhlstrom"],
+      "gesehen": [
+        "gesetze-im-internet.de/betrkv/__2.html",
+        "techem.com/content/dam/techem/downloads/produkte/Muster-Einzelabrechnung-Heizkostenabrechnung.pdf",
+        "mieterverein-giessen.de/fileadmin/mv_giessen/Download/MusterNebenkostenAbrechnung.pdf",
+        "nrwe.justiz.nrw.de/lgs/siegen/ag_siegen/j2023/17_C_8_22_Urteil_20230127.html",
+        "nrwe.justiz.nrw.de/fgs/koeln/j2016/11_K_1319_16_Urteil_20160824.html"
+      ]
+    },
+    "gemeinschaftsantenne": {
+      "worte": [
+        "gemeinschafts-antennenanlage",
+        "gemeinschaftsantennenanlage",
+        "breitbandkabelnetz",
+        "kabelanschluss",
+        "kabelfernsehen",
+        "kabel-tv",
+        "kabelgebühren",
+        "gebühr für fernsehen",
+        "gebühr für fernsehempfang"
+      ],
+      "gesehen": [
+        "gesetze-im-internet.de/betrkv/__2.html",
+        "mieterbund-siegerland.de/infos/sachthemen/nebenkosten/hauptartikel/alle-betriebskostenarten-im-ueberblick",
+        "mh-hausverwaltung.de/wp-content/uploads/2020/04/Betriebs-und-Heizkostenabrechnung-Muster.pdf",
+        "mvwit.de/mvwitwordpress/wp-content/uploads/Vonovia-Sammelschreiben-Betriebskostenabrechnungen-2016-2018-17-03-20.pdf",
+        "nrwe.justiz.nrw.de/lgs/bochum/lg_bochum/j2023/9_S_123_22_Urteil_20230526.html",
+        "mieterverein-giessen.de/fileadmin/mv_giessen/Download/MusterNebenkostenAbrechnung.pdf",
+        "nrwe.justiz.nrw.de/lgs/siegen/ag_siegen/j2023/17_C_8_22_Urteil_20230127.html",
+        "nrwe.justiz.nrw.de/lgs/essen/lg_essen/j2023/15_S_145_22_Urteil_20230822.html",
+        "gottschling-immobilien.de/wp-content/uploads/2015/06/Muster_Hausgeldabrechnung.pdf"
+      ]
+    },
+    "verwalterverguetung": {
+      "worte": ["verwaltervergütung", "verwalterhonorar", "sondervergütung verwaltung", "verw.vergüt.", "verwaltungsgebühr"],
+      "hinweis": "„Verwaltungsgebühr“ seit ADR 0484 (Punkt 8): so steht die Vergütung der Verwaltung auf einer Hausgeldabrechnung des Testlaufs vom 2026-11-10.",
+      "gesehen": [
+        "Testlauf 2026-11-10, Hausgeldabrechnung",
+        "2026-09-18 20-32",
+        "promeda.de/blog/hausgeld-diese-positionen-duerfen-nicht-auf-mieter-umgelegt-werden/",
+        "mh-hausverwaltung.de/wp-content/uploads/2020/04/Betriebs-und-Heizkostenabrechnung-Muster.pdf",
+        "gottschling-immobilien.de/wp-content/uploads/2015/06/Muster_Hausgeldabrechnung.pdf",
+        "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"
+      ]
+    },
+    "instandhaltungsruecklage": {
+      "worte": [
+        "erhaltungsrücklage",
+        "instandhaltungsrücklage",
+        "instandhaltungsrückstellung",
+        "rücklage",
+        "zuführung zur rücklage",
+        "zuführung beschlossene rücklage",
+        "zuführung lt. wirtschaftsplan"
+      ],
+      "hinweis": "Seit dem WEMoG vom 1.12.2020 heißt die Rücklage im Gesetz Erhaltungsrücklage; in der Praxis steht weiter oft das alte Wort.",
+      "gesehen": [
+        "liebert-roeth.de/de/rechtsgebiete/wohnungseigentumsrecht/erhaltungsruecklage-im-weg-recht",
+        "promeda.de/blog/hausgeld-diese-positionen-duerfen-nicht-auf-mieter-umgelegt-werden/",
+        "gottschling-immobilien.de/wp-content/uploads/2015/06/Muster_Hausgeldabrechnung.pdf",
+        "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"
+      ]
+    },
+    "rohrreinigung": {
+      "worte": ["rohrreinigung", "kanalreinigung", "abflussreinigung", "rohr- und kanalreinigung", "rohrspülung", "kanalspülung", "verstopfung", "rohrverstopfung", "abflussverstopfung"],
+      "hinweis": "Seit ADR 0476 (#1603). Die Kostenart stellt die Rückfrage umlegbar oder nicht; vorgeschlagen ist „nicht umlegbar“.",
+      "gesehen": ["Testlauf 2026-11-09, Rechnung eines Rohrreinigungsbetriebs"]
+    },
+    "instandhaltung": {
+      "worte": [
+        "instandhaltung", "instandhaltungen", "instandsetzung", "reparatur", "reparaturen",
+        "defekt", "störungsbeseitigung", "ersatzteil", "ersatzteile",
+        "ersatzgerät", "austauschgerät", "ersatzgerät rauchwarnmelder", "austauschgerät rauchwarnmelder",
+        "dichtung", "erneuert", "ausgetauscht", "kartusche", "kartusche erneuert", "erhaltung"
+      ],
+      "hinweis": "Seit ADR 0476 (#1603): Ersatzteile, Ersatzgeräte und Wörter für einen Defekt sind Reparatur. Das Ersatzgerät eines Rauchwarnmelders ist nie die Miete der Geräte. Seit ADR 0484 (Punkt 8): Dichtung, erneuert, ausgetauscht und Kartusche von der Rechnung über eine Duscharmatur und über Fenster, und „Erhaltung“ in der Sprache einer Eigentümergemeinschaft (Hausgeldabrechnung), alle vom Testlauf 2026-11-10. Die Erhaltungsrücklage bleibt die Rücklage: das längere Wort gewinnt.",
+      "gesehen": [
+        "Testlauf 2026-11-10, Rechnungen über eine Duscharmatur und Fensterdichtungen, Hausgeldabrechnung",
+        "2026-09-18 20-32",
+        "liebert-roeth.de/de/rechtsgebiete/wohnungseigentumsrecht/erhaltungsruecklage-im-weg-recht",
+        "promeda.de/blog/hausgeld-diese-positionen-duerfen-nicht-auf-mieter-umgelegt-werden/",
+        "gottschling-immobilien.de/wp-content/uploads/2015/06/Muster_Hausgeldabrechnung.pdf",
+        "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"
+      ]
+    },
+    "bankgebuehren": {
+      "worte": ["bankgebühren", "kontoführungsgebühren", "kontoführ.gebühr", "nebenkosten d. geldverkehrs"],
+      "gesehen": [
+        "2026-09-18 20-32",
+        "promeda.de/blog/hausgeld-diese-positionen-duerfen-nicht-auf-mieter-umgelegt-werden/",
+        "gottschling-immobilien.de/wp-content/uploads/2015/06/Muster_Hausgeldabrechnung.pdf"
+      ]
+    },
+    "auslagenpauschale": {
+      "worte": ["auslagenpauschale", "auslagen", "auslagenersatz", "porto und kopien"],
+      "nur_genau": true,
+      "hinweis": "Seit Migration 0104 (ADR 0319, Issue #789). Gesehen ist \"Auslagenpauschale\" unter \"Sonstige Kosten\" einer Hausgeldabrechnung; die übrigen drei Wörter hat Lasse am 2026-10-07 festgelegt, an einem Blatt gemessen sind sie nicht. Ausdrücklich nicht die Verwaltervergütung. Nur als ganze Bezeichnung der Zeile (nur_genau), abgesehen von Nummer und Betrag: \"Auslagen\" steht sonst als Teilwort vor anderen Sachen, \"Auslagen Strom\", \"Barauslagen\", und eine Zeile ueber Strom ist keine Auslagenpauschale (Durchsicht vom 2026-10-07).",
+      "gesehen": ["2026-09-18 20-32"]
+    },
+    "direktkosten_eigentuemer": {
+      "worte": ["direktkosten eigentümer", "direktbelastung", "einzelbelastung"],
+      "nur_genau": true,
+      "hinweis": "Seit Migration 0104 (ADR 0319, Issue #789). Gesehen ist \"Direktkosten Eigentümer\" unter \"Sonstige Kosten\" einer Hausgeldabrechnung; \"Direktbelastung\" und \"Einzelbelastung\" hat Lasse am 2026-10-07 festgelegt, an einem Blatt gemessen sind sie nicht. Nur als ganze Bezeichnung der Zeile (nur_genau), abgesehen von Nummer und Betrag: \"Einzelbelastung Wasser\" oder \"Direktbelastung Wasserzähler\" ist eine Wasserzeile, die einem Eigentümer belastet wird, und keine eigene Kostenart (Durchsicht vom 2026-10-07).",
+      "gesehen": ["2026-09-18 20-32"]
+    },
+    "waschkueche": {
+      "worte": ["einrichtung der wäschepflege", "einrichtung für die wäschepflege"],
+      "gesehen": [
+        "hausverwaltung-meusel.de/app/download/4504301/Betriebskostenabrechnung_Wohnung_Gewerbe.pdf",
+        "content.cdn.immowelt.com/iw_ratgeber2/PDF/muster_betriebskostenabrechnung_immowelt.pdf"
+      ]
+    },
+    "sonstige_betriebskosten": {
+      "worte": ["sonstige betriebskosten", "e-check", "echeck", "überprüfung der elektroinstallation", "überprüfung elektroinstallation"],
+      "hinweis": "E-Check und Überprüfung der Elektroinstallation seit ADR 0486 (Punkt 7): keine eigene Kostenart, umlegbar nur, wenn der Mietvertrag sie nennt (Rechtsfrage, ungeprüft).",
+      "gesehen": [
+        "Testlauf 2026-11-10, Rechnung eines Elektromeisters über sechs E-Checks",
+        "hausverwaltung-meusel.de/app/download/4504301/Betriebskostenabrechnung_Wohnung_Gewerbe.pdf",
+        "content.cdn.immowelt.com/iw_ratgeber2/PDF/muster_betriebskostenabrechnung_immowelt.pdf"
+      ]
+    },
+    "nutzerwechselgebuehr": {
+      "worte": ["nutzerwechsel", "nutzerwechselgebühr", "nutzerwechselgebühren", "zwischenablesung", "zwischenablesungen", "verarbeitung von vorhandenen zwischenwerten", "zwischenwerte", "zwischenwerten"],
+      "hinweis": "Seit ADR 0486 (Punkt 6) und ADR 0484 (Punkt 5): der Nutzerwechsel und die Verarbeitung von Zwischenwerten auf der Rechnung eines Messdienstes. Nicht umlagefähig, der Vermieter trägt sie (Rechtsfrage, ungeprüft). „Mieterwechsel“ steht bewusst nicht hier: es steht auch auf Rechnungen über eine Renovierung.",
+      "gesehen": ["Testlauf 2026-11-10, Dienstleistungsrechnung eines Messdienstes"]
+    }
+  },
+
+  "kostenart_mehrdeutig": {
+    "mietausfall": {
+      "worte": ["mietausfall", "mietverlust"],
+      "kandidaten": ["versicherung_umlegbar", "versicherung_nicht_umlegbar"],
+      "warum": "Mietausfall als Teil der Gebäudeversicherung ist umlegbar, als eigene Versicherung nicht. Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "hinweis": "Seit ADR 0486. Die eigenständige Mietausfallversicherung steht als längeres Wort bei versicherung_nicht_umlegbar.",
+      "gesehen": ["haufe.de/immobilien/verwaltung/bgh-mietausfallschutz-in-gebaeudeversicherung-ist-umlegbar_258_457334.html"]
+    },
+    "betriebsstrom": {
+      "worte": ["betriebsstrom"],
+      "kandidaten": ["heizung", "aufzug", "waschkueche", "gemeinschaftsantenne"],
+      "warum": "Betriebsstrom kann je nach Anlage z. B. zur Heizung, zum Aufzug oder zur Waschküche gehören. Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "gesehen": [
+        "techem.com/content/dam/techem/downloads/produkte/Muster-Einzelabrechnung-Heizkostenabrechnung.pdf",
+        "ista.com/fileadmin/media_ista/germany_de/Dokumente/Dienstleistungen_Technik/Heizkostenabrechnung/Heizkostenabrechnung_Muster_2025.pdf",
+        "minol.de/wp-content/uploads/sites/9/2025/08/Minol-Muster-Abrechnung-aller-Nutzer-mit-Gesamtabrechnung-des-Gebaeudes.pdf",
+        "bmgev.de/mietrecht/tipps-a-z/artikel/heizkostenabrechnung"
+      ]
+    },
+    "aussenanlagen": {
+      "worte": ["außenanlagen", "aussenanlagen"],
+      "kandidaten": ["gartenpflege", "gebaeudereinigung", "strassenreinigung", "allgemeinstrom"],
+      "warum": "Außenanlagen können je nach Leistung z. B. zur Gartenpflege, zur Reinigung oder zur Beleuchtung gehören. Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "gesehen": ["objego-2024-01", "objego-2025-01", "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"]
+    },
+    "wartung": {
+      "worte": ["wartung", "wartungskosten"],
+      "nur_genau": true,
+      "kandidaten": ["heizung_wartung", "rauchwarnmelder_wartung", "wartung_unbestimmt"],
+      "warum": "Welche Anlage wurde gewartet? Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "gesehen": [
+        "ista.com/fileadmin/media_ista/germany_de/Dokumente/Dienstleistungen_Technik/Heizkostenabrechnung/Heizkostenabrechnung_Muster_2025.pdf"
+      ]
+    },
+    "geraetemiete": {
+      "worte": ["gerätemiete"],
+      "kandidaten": ["messgeraetemiete_heizung", "messgeraetemiete_warmwasser", "messgeraetemiete_kaltwasser", "rauchwarnmelder_miete"],
+      "warum": "Gerätemiete kann je nach Gerät z. B. zu den Heizkostenverteilern, den Wasserzählern oder den Rauchwarnmeldern gehören. Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "gesehen": ["minol.de/stueckzahlbezogene-umlage-miete-wartung.html", "objego-2024-08"]
+    },
+    "abwassergebuehren": {
+      "worte": [
+        "sielbenutzungsgebühr",
+        "entwässerungsgebühr",
+        "entwässerungsgebühren",
+        "kanalgebühren",
+        "kanalbenutzungsgebühr",
+        "kanalbenutzungsgeb.",
+        "kanal-gebühren"
+      ],
+      "kandidaten": ["entwaesserung", "niederschlagswasser"],
+      "warum": "Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "hinweis": "Diese Gebuehren fassen Schmutz- und Niederschlagswasser zusammen: Hamburg schreibt woertlich, die Sielbenutzungsgebühr setze sich aus beiden zusammen.",
+      "gesehen": [
+        "hamburgwasser.de/service/preise-und-informationen/tarife-und-gebuehren",
+        "stadt.muenchen.de/infos/entwaesserungsgebuehren.html",
+        "bremerhaven.de/de/verwaltung-politik-sicherheit/buergerservice/entsorgungsbetriebe-bremerhaven/die-kanalbenutzungsgebuehr.16620.html",
+        "mieterbund-siegerland.de/infos/sachthemen/nebenkosten/hauptartikel/alle-betriebskostenarten-im-ueberblick",
+        "mh-hausverwaltung.de/wp-content/uploads/2020/04/Betriebs-und-Heizkostenabrechnung-Muster.pdf",
+        "mieterverein-giessen.de/fileadmin/mv_giessen/Download/MusterNebenkostenAbrechnung.pdf"
+      ]
+    },
+    "wasser_und_abwasser": {
+      "worte": ["wasser/abwasser", "frisch- und abwasser"],
+      "kandidaten": ["wasserversorgung", "entwaesserung"],
+      "sammel": true,
+      "warum": "Frischwasser und Abwasser stehen hier in einer Zeile. Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "gesehen": [
+        "minol.de/wp-content/uploads/sites/9/2025/08/Minol-Muster-Abrechnung-aller-Nutzer-mit-Gesamtabrechnung-des-Gebaeudes.pdf",
+        "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"
+      ]
+    },
+    "messung": {
+      "worte": ["emissionsmessung", "abgasmessung", "immissionsmessung", "abgaswegüberprüfung", "abgaswegeüberprüfung"],
+      "kandidaten": ["heizung", "schornsteinfeger"],
+      "warum": "Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "hinweis": "Die BetrKV fuehrt die Messung bei der Heizung, durchgefuehrt wird sie vom Schornsteinfeger; auf den Blaettern steht sie bei beiden.",
+      "gesehen": [
+        "bmgev.de/mietrecht/tipps-a-z/artikel/heizkostenabrechnung",
+        "umweltbundesamt.de/system/files/medien/378/publikationen/heizkostenabrechnung_muster_0.pdf",
+        "minol.de/wp-content/uploads/sites/9/2025/08/Minol-Muster-Abrechnung-aller-Nutzer-mit-Gesamtabrechnung-des-Gebaeudes.pdf",
+        "objego-2024-03",
+        "objego-2025-03"
+      ]
+    },
+    "heizung_und_warmwasser": {
+      "worte": ["heiz- und warmwasserkosten", "heizungs- und warmwasserkosten"],
+      "kandidaten": ["heizung", "warmwasser", "heizung_warmwasser_verbunden"],
+      "warum": "Heizung und Warmwasser stehen hier zusammen; kommt beides aus einer Anlage, ist es die verbundene Anlage. Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "gesehen": [
+        "bmgev.de/mietrecht/tipps-a-z/artikel/heizkostenabrechnung",
+        "content.cdn.immowelt.com/iw_ratgeber2/PDF/muster_betriebskostenabrechnung_immowelt.pdf"
+      ]
+    },
+    "grundbesitzabgaben": {
+      "worte": ["grundbesitzabgaben"],
+      "kandidaten": ["grundsteuer", "muellbeseitigung", "strassenreinigung", "entwaesserung", "niederschlagswasser"],
+      "warum": "Grundbesitzabgaben bündeln oft Grundsteuer, Müll, Straßenreinigung und Abwasser auf einem Bescheid. Wählen Sie die Kostenart, die der Leistung entspricht.",
+      "gesehen": ["stadt-koeln.de/service/produkte/00567/index.html"]
+    }
+  },
+
+  "grundwoerter": {
+    "$comment": "ADR 0214. Steht ein Listenwort der Kostenarten am Anfang eines zusammengesetzten Wortes, zaehlt es nur, wenn der Rest eines dieser Woerter ist, wahlweise mit Fugen-s: \"Heizung|s|kosten\". Nur Woerter, die nichts Eigenes bezeichnen. \"Heizkostenverteilermiete\" beginnt mit \"Heizkosten\" und ist trotzdem keine Heizung.",
+    "worte": ["kosten", "gebühr", "gebühren", "bescheid", "jahresbescheid", "änderungsbescheid"],
+    "hinweis": "„-bescheid“ seit ADR 0484 (Punkt 8), auch hinter einem anderen Grundwort: „Grundsteuer(jahres)bescheid“ und „Abfallgebührenbescheid“ treffen. Ein Teil, der kein Grundwort ist, sperrt: „Grundsteuermessbescheid“ trifft nicht.",
+    "gesehen": [
+      "Testlauf 2026-11-10, Grundsteuer- und Abfallgebührenbescheide",
+      "objego-2024-01",
+      "objego-2024-03",
+      "objego-2025-01",
+      "objego-2025-03",
+      "stadt.muenchen.de/infos/entwaesserungsgebuehren.html",
+      "hamburgwasser.de/service/preise-und-informationen/tarife-und-gebuehren",
+      "stadt-koeln.de/service/produkte/00567/index.html"
+    ]
+  },
+
+  "kostenart_vorbehalt": {
+    "$comment": "ADR 0486, Punkt 3 und 4. Ein Wort, das seine Kostenart nur mit „prüfen“ und einem Satz ergibt. Jedes Wort steht auch bei seiner Kostenart oben; gilt es dort nicht als längeres, genaueres Wort, gilt der Vorbehalt. Auf den Dokumentarten in ausser_auf gilt das Wort ohne Vorbehalt (Lasse, 2026-11-11).",
+    "versicherung_ohne_art": {
+      "worte": ["versicherung", "versicherungen"],
+      "kennung": "kostenart_versicherung_ohne_art",
+      "ausser_auf": ["hausgeldabrechnung"],
+      "gesehen": ["objego-2024-01", "objego-2025-01", "Testlauf 2026-11-10, Hausgeldabrechnung"]
+    },
+    "haftpflicht_ohne_art": {
+      "worte": ["haftpflicht", "haftpflichtversicherung", "haftpflichtvers.", "haftpfl.", "haftpfl.v.", "versicherung haftpflicht"],
+      "kennung": "kostenart_haftpflicht_ohne_art",
+      "ausser_auf": ["hausgeldabrechnung"],
+      "gesehen": ["2026-09-18 20-32", "IMG_9445", "re-immo.de/wp-content/uploads/WEG-Abrechnung-Muster.pdf"]
+    },
+    "elektronikversicherung": {
+      "worte": ["elektronikversicherung"],
+      "kennung": "kostenart_elektronikversicherung",
+      "gesehen": ["Testlauf 2026-11-10, Elektronikversicherung einer Solaranlage (Notiz 17)"]
+    },
+    "strom_ohne_art": {
+      "worte": ["strom", "stromverbrauch", "strombezug", "stromlieferung"],
+      "kennung": "kostenart_strom_ohne_art",
+      "gesehen": ["Testlauf 2026-11-15, Strom-Jahresrechnung eines Versorgers (#1726)", "Testlauf 2026-11-16, Stromrechnung der Werkstatt (#1782)"]
+    },
+    "gas_ohne_art": {
+      "worte": ["erdgas", "erdgasverbrauch", "erdgaslieferung", "gasverbrauch", "gaslieferung", "gasbezug"],
+      "kennung": "kostenart_gas_ohne_art",
+      "gesehen": ["Lasse, 2026-11-17, Frage 7 zu #1726: Gas wie Strom"]
+    }
+  },
+
+  "gewerkwoerter": {
+    "$comment": "ADR 0484, Punkt 3, Sperre 1. Ergibt eines dieser Wörter die Kostenart einer Überschrift oder eines Betreffs, nennt der Text ein Gewerk und keine Leistung: kein Vorschlag, außer über gewerk_im_briefkopf. Eine Zeile der Form „Leistungsumfang: …“ gilt ebenso. „Schornsteinfeger“ und „Schornsteinfegerarbeiten“ stehen nicht hier (Lasse, 2026-11-10).",
+    "worte": ["heizung", "heizungen", "sanitär", "klima", "elektro", "dach", "zimmerei", "glaserei", "aufzug", "aufzugsanlagen", "fahrstuhl", "hausmeister", "hausmeisterdienst", "hauswart", "messtechnik", "wasser", "abwasser", "strom", "entsorgung"],
+    "gesehen": ["Testlauf 2026-11-10, Briefköpfe und Überschriften von 48 Kostendokumenten"]
+  },
+
+  "gewerk_im_briefkopf": {
+    "$comment": "ADR 0484, Punkt 3, Sperre 2. Die kurze Liste für das Gewerk im Briefkopf, je Kostenart: immer mit „prüfen“, alles andere ergibt nichts. Gezählt wird an den Trennzeichen des Briefkopfs; jedes Stück muss zu derselben Kostenart gehören. Wörter unter acht Zeichen zählen nur als ganzes Wort („Rohr-“, „Kanal-Inspektion“).",
+    "rohrreinigung": {
+      "worte": ["rohrreinigung", "kanalreinigung", "rohr", "kanal", "rohrsanierung", "kanalsanierung", "kanalinspektion", "rohrinspektion"],
+      "gesehen": ["Testlauf 2026-11-10, Briefkopf eines Rohrreinigungsbetriebs"]
+    },
+    "schornsteinfeger": {
+      "worte": ["schornsteinfeger", "schornsteinfegerarbeiten", "kaminfeger", "kaminkehrer"],
+      "gesehen": ["Testlauf 2026-11-10, Briefköpfe zweier Schornsteinfeger"]
+    },
+    "gebaeudereinigung": {
+      "worte": ["gebäudereinigung", "treppenhausreinigung"],
+      "gesehen": ["Testlauf 2026-11-10, Hausmeisterdienst mit Treppenhausreinigung (befunde, Auftrag B)"]
+    },
+    "gartenpflege": {
+      "worte": ["gartenpflege"],
+      "gesehen": ["Testlauf 2026-11-10, Auftrag B der Befunde"]
+    },
+    "strassenreinigung": {
+      "worte": ["winterdienst"],
+      "gesehen": ["Testlauf 2026-11-10, Auftrag B der Befunde"]
+    },
+    "heizung": {
+      "worte": ["brennstoffhandel", "brennstoffe", "heizöl", "heizölhandel", "fernwärme"],
+      "gesehen": ["Testlauf 2026-11-10, Auftrag B der Befunde"]
+    }
+  },
+
+  "nebenzeilen": {
+    "$comment": "ADR 0484, Punkt 2 und Sperre 3. Zeilen, die nie allein durch Überschrift oder Betreff klar werden. Gesucht wird als Teil des Wortes, ohne Leerzeichen: „Anfahrtpauschale“, „Säumniszuschlag“.",
+    "worte": ["anfahrt", "abfahrt", "fahrtkosten", "fahrtpauschale", "wegepauschale", "material", "kleinteil", "entsorgung", "zuschlag", "mahngebühr", "mahnkosten", "mahnung", "säumnis", "verzug"],
+    "gesehen": ["Testlauf 2026-11-10, Zeilen der Handwerkerrechnungen und Bescheide"]
+  },
+
+  "messdienste": {
+    "$comment": "ADR 0484, Punkt 4. Namen, die als Messdienst bekannt sind. Ist der Lieferant einer Rechnung einer davon, bekommt jede Zeile ohne Kostenart den Vorschlag Messdienst, immer mit „prüfen“. Nur Namen, nie das Gewerkwort „Messtechnik“.",
+    "worte": ["minol", "techem", "ista", "brunata", "metrona", "kalo", "kalorimeta"],
+    "gesehen": ["Testlauf 2026-11-10, Dienstleistungsrechnung eines Messdienstes", "lib/katalog.ts, Erklärsatz des Abrechnungsdienstes"]
+  },
+
+  "verzug": {
+    "$comment": "Durchsicht vom 2026-11-11 zu ADR 0484, Punkt 2. Eine Zeile, die Verzugskosten nennt, wird nie ohne „prüfen“, auch wenn ein Wort der Zeile eine Kostenart ergibt („Säumniszuschlag zum Grundsteuerbescheid“). Gesucht wird als Teil des Wortes, ohne Leerzeichen.",
+    "worte": ["säumnis", "mahngebühr", "mahnkosten", "mahnung", "mahnbescheid", "verzugszins", "verzugskosten", "verzug", "zinsen", "rücklastschrift", "inkasso", "zahlungserinnerung", "verspätungszuschlag"],
+    "gesehen": ["Testlauf 2026-11-10, Bescheide über Grundsteuer und Abfall"]
+  },
+
+  "messbescheid": {
+    "$comment": "Durchsicht vom 2026-11-11 zu ADR 0484, Punkt 8. Steht eines dieser Wörter, auch als Teil eines Wortes, neben „Grundsteuer“, ist es ein Mess- oder Wertbescheid ohne Zahlung, und die Grundsteuer gilt nicht: „Grundsteuer-Messbescheid“, „Steuermessbescheid“, „Grundsteuer, Messbetrag“, „Grundsteuer-Wertbescheid“, „Einheitswert“. „Mess“ allein steht nicht hier: „Messeweg“ ist eine Straße.",
+    "worte": ["messbetrag", "messbescheid", "steuermessbetrag", "steuermessbescheid", "wertbescheid", "grundsteuerwert", "einheitswert"],
+    "gesehen": ["Testlauf 2026-11-10, Grundsteuermessbescheid des Finanzamts"]
+  },
+
+  "geraetetausch": {
+    "$comment": "Durchsicht vom 2026-11-11 zu ADR 0484, Punkt 8. Nennt eine Zeile, die sonst Wartung der Heizungsanlage wäre, eines dieser Wörter am Anfang eines Wortes, geht es um ein neues Gerät und nicht um Wartung: die Zeile wird ohne die Wartung gedeutet, also Instandhaltung, wenn ein Wort dafür dasteht, sonst keine Kostenart.",
+    "worte": ["lieferung", "montage", "demontage", "austausch", "einbau", "neugerät", "neuanlage"],
+    "gesehen": ["Durchsicht vom 2026-11-11, Rechnung über einen Kesseltausch (erfunden)"]
+  },
+
+  "wartungswendung": {
+    "$comment": "Durchsicht 2 vom 2026-11-11. Wartung oder Kundendienst und ein Heizgerät im selben Text, auch mit Wörtern dazwischen („Wartung an Beispiel Gasheizkessel 48 kW“, „Kundendienst Heizkessel“), ist Wartung der Heizungsanlage, wo sonst nichts gefunden ist. Das Gerät zählt auch am Ende eines Wortes.",
+    "gruppen": [["wartung", "kundendienst", "kesselwartung"], ["heizkessel", "brennwertgerät", "therme", "durchlauferhitzer"]],
+    "gesehen": ["Testlauf 2026-11-10, Wartung an einem Gasheizkessel"]
+  },
+
+  "verbunden_nicht_bei": {
+    "$comment": "Durchsicht 2 vom 2026-11-11. Steht eines dieser Wörter am Anfang eines Wortes, gilt eine umlegbare Versicherung aus dem verbundenen Text nicht, und der Vorbehalt bleibt („Gebäude-Versicherung Solaranlage“).",
+    "worte": ["solaranlage", "photovoltaik", "pv"],
+    "gesehen": ["Durchsicht 2 vom 2026-11-11 (erfunden)"]
+  },
+
+  "geraetemiete": {
+    "$comment": "Durchsicht vom 2026-11-11 zu ADR 0484, Punkt 1, und #1639 (Tabelle: „Mietrechnung … Heizkostenverteiler → Miete Heizkostenverteiler“). Nennt Überschrift oder Betreff eine Miete und eine Zeile ohne eigene Kostenart eines dieser Geräte, bekommt sie die Mietart, mit „prüfen“, vor dem Messdienst als Absender. Gesucht wird als Teil des Wortes, ohne Leerzeichen; das längste Gerät gilt.",
+    "kopf": ["miete", "mietrechnung", "gerätemiete", "mietabrechnung"],
+    "geraete": {
+      "messgeraetemiete_heizung": ["heizkostenverteiler", "wärmezähler", "wärmemengenzähler"],
+      "messgeraetemiete_warmwasser": ["warmwasserzähler"],
+      "messgeraetemiete_kaltwasser": ["kaltwasserzähler", "wasserzähler"],
+      "rauchwarnmelder_miete": ["rauchwarnmelder", "rauchmelder"]
+    },
+    "gesehen": ["Testlauf 2026-11-10, Mietrechnung eines Messdienstes über Heizkostenverteiler"]
+  }
+}

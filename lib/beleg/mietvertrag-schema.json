@@ -1,0 +1,418 @@
+{
+  "$comment": "Drittes Ausgabeschema, nur fuer den Mietvertrag. Begruendung in ADR 0072. Er ist das einzige Dokument, das nicht fuer die Abrechnung gelesen wird, sondern fuer die Einrichtung: aus ihm gehen Haus, Wohnung und Mietverhaeltnis in einem Zug hervor. Er bleibt ein Sperrfach nach ADR 0040 — eine Kostenzeile entsteht daraus nie, Miete ist keine Betriebskosten. Aufbau wie rechnung-schema.json nach ADR 0042: erst die Einordnung, dann das Unklare, dann die Werte in der Leserichtung des Blattes, und zu jedem Kopffeld die woertliche Fundstelle. Betraege und Flaechen sind Zeichenketten in der Schreibweise des Blattes, nie Zahlen — AGENTS.md Regel 1. Ausdruecklich NICHT abgefragt werden Geburtsdatum, Ausweisnummer, Arbeitgeber, Buergschaften und die Anschrift der Vorwohnung: sie stehen auf vielen Vertraegen und keines davon braucht diese Software (Art. 5 Abs. 1 lit. c DSGVO). Seit ADR 0219 hat jedes Feld, das ohne sie keinen Rahmen haette, eine eigene Fundstelle, jede Fundstelle ist auf die Zeile des Werts begrenzt, und dazu kommen Befristung und Waehrung.",
+  "name": "mietvertrag",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "dokumentart",
+      "anmerkung",
+      "vermieter",
+      "vermieter_fundstelle",
+      "mieter",
+      "objekt_strasse",
+      "objekt_hausnummer",
+      "objekt_plz",
+      "objekt_ort",
+      "anschrift_fundstelle",
+      "einheit_lage",
+      "einheit_lage_fundstelle",
+      "mietgegenstand_haus",
+      "mietgegenstand_haus_fundstelle",
+      "einheit_etage",
+      "zimmer",
+      "zimmer_fundstelle",
+      "wohnflaeche_m2",
+      "wohnflaeche_fundstelle",
+      "nutzungsart",
+      "nutzungsart_fundstelle",
+      "mietbeginn",
+      "mietbeginn_fundstelle",
+      "befristung",
+      "befristung_fundstelle",
+      "mietende",
+      "mietende_fundstelle",
+      "waehrung",
+      "waehrung_fundstelle",
+      "kaltmiete",
+      "kaltmiete_fundstelle",
+      "vorauszahlung_betriebskosten",
+      "vorauszahlung_betriebskosten_fundstelle",
+      "vorauszahlung_heizkosten",
+      "vorauszahlung_heizkosten_fundstelle",
+      "mietsachen",
+      "mitvermietet_ohne_preis",
+      "wohnungszubehoer",
+      "gesamtmiete",
+      "gesamtmiete_fundstelle",
+      "kaution",
+      "kaution_fundstelle",
+      "umlagevereinbarung",
+      "verteilerschluessel",
+      "mieter_iban",
+      "mieter_iban_fundstelle",
+      "mieter_email",
+      "mieter_email_fundstelle",
+      "mieter_telefon",
+      "mieter_telefon_fundstelle",
+      "personenzahl_bei_einzug",
+      "personenzahl_bei_einzug_fundstelle"
+    ],
+    "properties": {
+      "dokumentart": {
+        "type": "string",
+        "enum": ["mietvertrag", "sonstiges", "unlesbar"],
+        "description": "Bestaetige, dass wirklich ein Mietvertrag vorliegt. Dieses Schema wird erst gelesen, nachdem ein erster Durchgang das Blatt als Mietvertrag eingeordnet hat; hier ist die Gegenprobe. Ein Vertrag ueber eine Garage, einen Stellplatz oder ein Gewerbe ist ebenfalls ein Mietvertrag. Ein Uebergabeprotokoll, eine Mieterhoehung oder eine Kuendigung ist es nicht — dann sonstiges. unlesbar, wenn das Blatt nicht zu entziffern ist."
+      },
+      "anmerkung": {
+        "type": ["string", "null"],
+        "description": "Steht vor den Wertfeldern, damit erst geschaut und dann eingetragen wird. Was ist auf diesem Vertrag unklar oder verwechselbar, bevor du die Werte eintraegst? Etwa: die Betraege sind handschriftlich eingetragen und schwer zu lesen, es stehen mehrere Flaechenangaben nebeneinander, ein Nachtrag aendert die Miete, die Seiten gehoeren erkennbar nicht zusammen. Ein Satz. Leer lassen, wenn nichts unklar war."
+      },
+
+      "vermieter": {
+        "type": ["string", "null"],
+        "description": "Name des Vermieters, so wie er im Vertrag steht, meist ganz oben vor dem Wort Vermieter. Bei mehreren Vermietern oder einer Gesellschaft der vollstaendige Name, wie er dasteht."
+      },
+      "vermieter_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile vom Blatt, in der der Name des Vermieters steht, woertlich und nicht umformuliert: nur diese Zeile, nicht die Anschrift des Vermieters darunter und nicht die Beschriftungen des Vordrucks wie \"(Vor- und Zuname)\". Sie dient dazu, den Vorschlag zu pruefen, ohne das Bild abzusuchen. Steht der Wert nicht auf dem Blatt, bleiben Wert und Fundstelle beide null."
+      },
+
+      "mieter": {
+        "type": "array",
+        "description": "Alle Personen, die den Vertrag als Mieter schliessen, in der Reihenfolge des Blattes. Ein Ehepaar oder eine Wohngemeinschaft sind mehrere Eintraege und nicht einer. Nicht aufnehmen: Buergen, gesetzliche Vertreter, Zeugen und der Vermieter.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vorname", "nachname", "fundstelle"],
+          "properties": {
+            "vorname": {
+              "type": ["string", "null"],
+              "description": "Vorname, woertlich vom Blatt. Steht dort nur ein Nachname, bleibt dieses Feld null."
+            },
+            "nachname": {
+              "type": "string",
+              "description": "Nachname, woertlich vom Blatt. Ohne ihn ist der Eintrag unbrauchbar; gib dann keinen Eintrag aus."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Die Zeile, in der dieser Name steht, woertlich. Nicht die Anschrift darunter und nicht die Zeilen der anderen Mieter."
+            }
+          }
+        }
+      },
+
+      "objekt_strasse": {
+        "type": ["string", "null"],
+        "description": "Strasse des Mietobjekts, ohne Hausnummer. Nicht die Anschrift des Vermieters und nicht die bisherige Anschrift des Mieters: gemeint ist die Lage der vermieteten Wohnung."
+      },
+      "objekt_hausnummer": {
+        "type": ["string", "null"],
+        "description": "Hausnummer des Mietobjekts, mit Zusatz wie 12a, falls vorhanden."
+      },
+      "objekt_plz": {
+        "type": ["string", "null"],
+        "description": "Postleitzahl des Mietobjekts, fuenfstellig. Nur wenn sie bei der Anschrift des Mietobjekts selbst steht. Nennt der Vertrag dort nur Strasse und Ort oder Ortsteil, bleibt dieses Feld null: uebernimm die Postleitzahl nie aus der Anschrift des Vermieters oder des Mieters, auch wenn der Ort derselbe ist, und ergaenze sie nie aus dem Ort oder Ortsteil, auch wenn du sie zu kennen glaubst. Ein leeres Feld wird nachgefragt, ein falsch gefuelltes nicht bemerkt."
+      },
+      "objekt_ort": {
+        "type": ["string", "null"],
+        "description": "Ort des Mietobjekts."
+      },
+      "anschrift_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der Textausschnitt, in dem die Anschrift des Mietobjekts steht, woertlich und am Stueck: von der Strasse bis zum Ort, nicht mehr. Eine Fundstelle fuer alle vier Teile, weil sie im Vertrag zusammen stehen."
+      },
+
+      "einheit_lage": {
+        "type": ["string", "null"],
+        "description": "Wie der Vertrag die Wohnung im Haus bezeichnet, woertlich: etwa \"Erdgeschoss links\", \"2. OG rechts\", \"Wohnung Nr. 3\", \"Dachgeschoss\". Nicht gedeutet und nicht vereinheitlicht. Auf einem Vordruck stehen hier oft mehrere Seiten zur Auswahl, etwa \"Geschoss links – rechts\" oder \"links – mitte – rechts\". Welche gilt, zeigt eine Streichung oder ein Kreuz; oft ist auch nichts gestrichen. Gib nur wieder, was nach dem Blatt gilt. Ist nicht sicher zu erkennen, welche Seite gilt, traegst du nur den eingetragenen Teil ein (etwa \"DG\") und schreibst in die Anmerkung, dass die Auswahl nicht zu erkennen war. Gib nie mehrere Alternativen als Lage wieder. Nur die Einheit selbst: Nebenraeume wie Keller, Kellerraum, Stellplatz, Garage oder Dachboden gehoeren nicht zur Lage, sie stehen in mietsachen oder mitvermietet_ohne_preis. Der kleingedruckte Hilfetext eines Vordrucks unter der Zeile, etwa \"genaue Lagebezeichnung nach Vorderhaus, Seitenfluegel, Queregebaeude, Stockwerk\", ist nie die Lage; ist nichts eingetragen, bleibt das Feld null."
+      },
+      "einheit_lage_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der die Lage stammt, woertlich. Mit allen Beschriftungen, wie sie dastehen, etwa \"Wohnung Nr: 005 2.OG re\"; Abkuerzungen nicht ausschreiben."
+      },
+      "mietgegenstand_haus": {
+        "type": ["string", "null"],
+        "description": "Nur wenn der Vertrag das ganze Haus vermietet und keine Wohnung darin: wie er das Haus als Mietgegenstand nennt, woertlich, etwa \"Reihen-Mittel-Haus\", \"Reihenhaus\", \"Einfamilienhaus\", \"Doppelhaushaelfte\" oder \"Haus\". Meist in Paragraf 1, etwa \"Vermietet wird das Reihen-Mittel-Haus\". Nur das Wort fuer das Haus, ohne Anschrift und ohne Zubehoer. Vermietet der Vertrag eine Wohnung, ein Geschoss oder Raeume in einem Haus, etwa \"die Wohnung im 1. OG des Hauses\" oder \"im Mehrfamilienhaus\", bleibt dieses Feld null. In diesem Fall gibt es keine Lage im Haus: einheit_lage bleibt dann null."
+      },
+      "mietgegenstand_haus_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, in der das Haus als Mietgegenstand steht, woertlich, etwa \"Vermietet wird das Reihen-Mittel-Haus\"."
+      },
+      "einheit_etage": {
+        "type": ["string", "null"],
+        "description": "Das Geschoss allein, falls der Vertrag es getrennt von der Lage nennt, etwa \"2. Obergeschoss\". Steht beides in einer Angabe, bleibt dieses Feld null. Nur aus dem Vertrag selbst: steht in derselben Datei ein weiteres Schreiben, etwa zu einem Umzug, gilt dessen Geschoss nicht."
+      },
+      "zimmer": {
+        "type": ["string", "null"],
+        "description": "Zahl der Zimmer als Zeichenkette in der Schreibweise des Blattes, etwa \"3\" oder \"2,5\". Kueche, Bad, Flur, Keller und Balkon zaehlen nicht mit, auch wenn der Vertrag sie aufzaehlt."
+      },
+      "zimmer_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, in der die Zimmerzahl steht, woertlich, etwa \"3 Zimmer\" oder \"eine 1-Zimmerwohnung\"."
+      },
+      "wohnflaeche_m2": {
+        "type": ["string", "null"],
+        "description": "Die vereinbarte Wohnflaeche als Zeichenkette, genau in der Schreibweise des Blattes, etwa \"74,3\". Ausdruecklich keine Zahl und keine Umrechnung. Nur die Wohnflaeche: Keller, Garage, Stellplatz und Speicher sind eigene Angaben und gehoeren nicht dazu. Nennt der Vertrag mehrere Flaechen, nimm die, die als Wohnflaeche bezeichnet ist; gibt es keine solche, die als Groesse der Wohnung bezeichnete (\"Die Groesse der Wohnung betraegt ca. ...\"). Nie die beheizte Flaeche, eine Nutzflaeche oder die Flaeche von Keller, Garage, Balkon oder Grundstueck. Schreibe die uebrigen in die Anmerkung."
+      },
+      "wohnflaeche_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der die Wohnflaeche stammt, woertlich."
+      },
+      "nutzungsart": {
+        "type": ["string", "null"],
+        "enum": ["wohnen", "gewerbe", "garage", "sonstiges", null],
+        "description": "Wozu die Einheit vermietet wird. wohnen, wenn der Vertrag von Wohnraum spricht. gewerbe bei gewerblicher Nutzung. garage fuer einen reinen Stellplatz- oder Garagenvertrag."
+      },
+      "nutzungsart_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der die Nutzungsart hervorgeht, woertlich, etwa \"zu Wohnzwecken\"."
+      },
+
+      "mietbeginn": {
+        "type": ["string", "null"],
+        "description": "Beginn des Mietverhaeltnisses als JJJJ-MM-TT. Das ist der Tag, ab dem die Wohnung ueberlassen wird, nicht der Tag der Unterschrift und nicht das Datum der Uebergabe."
+      },
+      "mietbeginn_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der Textausschnitt, aus dem der Mietbeginn stammt, woertlich und in der Schreibweise des Blattes, also etwa \"1. Oktober 2019\" oder \"01.10.2019\". Ohne ihn ist das umgerechnete Datum auf dem Blatt nicht wiederzufinden. Ist das Datum auf dem Blatt unvollstaendig oder nicht sicher zu lesen, gib es hier so wieder, wie es dasteht, und schreibe es in die Anmerkung; ergaenze keinen Tag und keinen Monat."
+      },
+      "befristung": {
+        "type": ["string", "null"],
+        "enum": ["unbefristet", "befristet", "unklar", null],
+        "description": "Ob der Vertrag auf unbestimmte Zeit oder befristet geschlossen ist. Auf Vordrucken stehen beide Moeglichkeiten gedruckt, etwa \"auf unbestimmte Zeit\" und \"auf die Dauer von ... bis ...\": entscheidend ist, welche angekreuzt ist (☒, ☑, x) oder welche gestrichen ist, nicht welche gedruckt dasteht. unbefristet, wenn die unbefristete Moeglichkeit angekreuzt oder die befristete gestrichen ist, oder wenn nur ein unbefristeter Satz dasteht. befristet, wenn die befristete angekreuzt und ein Ende eingetragen ist; das Ende gehoert dann in mietende. unklar, wenn nicht zu erkennen ist, was gilt. null, wenn der Vertrag nichts dazu sagt. Eine Mindestmietdauer, ein Kuendigungsverzicht oder eine Staffelmiete sind keine Befristung."
+      },
+      "befristung_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile mit dem Kreuz oder der Streichung, woertlich und mit dem Kaestchen, etwa \"☒ und wird auf unbestimmte Zeit geschlossen\"."
+      },
+      "mietende": {
+        "type": ["string", "null"],
+        "description": "Ende des Mietverhaeltnisses als JJJJ-MM-TT, nur bei einem befristeten Vertrag (befristung ist befristet). Unbefristet ist der Normalfall; dann bleibt dieses Feld null. Eine Mindestmietdauer, ein Kuendigungsverzicht oder eine Staffelmiete sind keine Befristung. Ein Datum aus einem Satz wie \"das Mietverhaeltnis ist fruehestens zum 31.01.2025 ordentlich kuendbar\" ist kein Ende: dann bleibt dieses Feld null."
+      },
+      "mietende_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der das Mietende stammt, woertlich."
+      },
+
+      "waehrung": {
+        "type": ["string", "null"],
+        "enum": ["EUR", "DM", null],
+        "description": "In welcher Waehrung die Mietbetraege dieses Vertrags stehen, also Kaltmiete, Vorauszahlungen, die Betraege der mitvermieteten Sachen und Gesamtmiete: EUR fuer Euro, DM fuer Deutsche Mark. Die Kaution zaehlt nicht mit, sie steht oft als einzige Zahl in DM. Massgeblich ist, was bei diesen Betraegen steht (EUR, EURO, €, DM, D-Mark); ist ein vorgedrucktes DM gestrichen und durch EUR oder € ersetzt, gilt EUR. Vertraege aus der Zeit vor 2002 stehen meist in DM. Rechne nie um. null, wenn bei keinem Mietbetrag eine Waehrung steht."
+      },
+      "waehrung_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, in der die Waehrung bei einem Mietbetrag steht, woertlich, etwa \"1.050,- DM\"."
+      },
+
+      "kaltmiete": {
+        "type": ["string", "null"],
+        "description": "Die Grundmiete ohne Betriebskosten als Zeichenkette, genau in der Schreibweise des Blattes und mit der Waehrung, wenn sie dabeisteht, etwa \"620,00\", \"620,00 EUR\" oder \"1.050,- DM\". Ausdruecklich keine Zahl: eine Fliesskommazahl ist der eine Weg, auf dem ein Geldbetrag an AGENTS.md Regel 1 vorbeikaeme. Heisst im Vertrag oft Grundmiete oder Nettokaltmiete. Nicht die Gesamtmiete. Nur eintragen, was als Betrag dasteht, nie aus anderen Betraegen ausrechnen, etwa als Summe zweier Zeilen oder als Gesamtmiete minus eine andere Zeile."
+      },
+      "kaltmiete_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der die Kaltmiete stammt, woertlich. Nur die Zeile, in der der Wert steht, nicht die Zeilen darueber oder darunter."
+      },
+      "vorauszahlung_betriebskosten": {
+        "type": ["string", "null"],
+        "description": "Monatliche Vorauszahlung auf die Betriebskosten als Zeichenkette in der Schreibweise des Blattes. Heisst oft Nebenkostenvorauszahlung. Nur eintragen, was als Betrag dasteht, nie aus anderen Betraegen ausrechnen, etwa als Summe zweier Zeilen oder als Gesamtmiete minus eine andere Zeile. Ist im Vertrag eine Pauschale statt einer Vorauszahlung vereinbart, traegst du sie hier nicht ein, sondern schreibst es in die Anmerkung: eine Pauschale wird nicht abgerechnet."
+      },
+      "vorauszahlung_betriebskosten_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der die Betriebskostenvorauszahlung stammt, woertlich. Nur die Zeile, in der der Wert steht, nicht die Zeilen darueber oder darunter."
+      },
+      "vorauszahlung_heizkosten": {
+        "type": ["string", "null"],
+        "description": "Monatliche Vorauszahlung auf die Heizkosten als Zeichenkette in der Schreibweise des Blattes. Nur eintragen, was als Betrag dasteht, nie aus anderen Betraegen ausrechnen, etwa als Summe zweier Zeilen oder als Gesamtmiete minus eine andere Zeile. Weist der Vertrag Betriebs- und Heizkosten in einem Betrag aus, etwa weil eine Klammer die Zeilen fuer Heizkosten und Betriebskosten zu einem Betrag zusammenfasst, traegst du diesen bei der Betriebskostenvorauszahlung ein, laesst dieses Feld null und schreibst in die Anmerkung, dass Betriebs- und Heizkosten in einem Betrag stehen."
+      },
+      "vorauszahlung_heizkosten_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der die Heizkostenvorauszahlung stammt, woertlich. Nur die Zeile, in der der Wert steht, nicht die Zeilen darueber oder darunter."
+      },
+      "mietsachen": {
+        "type": "array",
+        "$comment": "Seit ADR 0181 eine Liste statt eines Feldes: vorher trug das Modell die groesste Zeile ein und schrieb den Rest in die Anmerkung, und dann stimmte die Summenprobe nicht. Art und Lage sind zwei Angaben; die Art ordnet das Modell ein, die Lage schreibt es ab. Aeltere Lesungen mit sonstige_miete bleiben lesbar (lib/beleg/pruefung.ts).",
+        "description": "Jede weitere monatliche Mietzeile neben der Kaltmiete der Wohnung, die in der Gesamtmiete steckt und keine Vorauszahlung ist, als eigener Eintrag in der Reihenfolge des Blattes: Garage, Stellplatz, Keller, Moeblierungszuschlag, Einbaukueche, Geschaeftsraeume. Addiere nichts zusammen: zwei Zeilen sind zwei Eintraege. Eine leere Liste, wenn es keine solche Zeile gibt, ist der Normalfall. Ausdruecklich nicht die Kaltmiete der Wohnung, nicht die Kaution und keine Vorauszahlung. Ebenfalls nicht hierher gehoert, was nicht jeden Monat gezahlt wird: einmalige Zahlungen wie eine Abloese (auch Kuechenabloese, Moebelabloese, Geraeteabloese), eine Abstandszahlung, ein Kaufpreis oder Uebernahmepreis fuer Kueche, Moebel oder Geraete, eine Provision, Courtage oder Gebuehr, Genossenschafts- oder Geschaeftsanteile, ein Baukostenzuschuss oder Mieterdarlehen, eine Mietvorauszahlung, Umzugskosten, eine Endreinigung, eine Nachzahlung; ebenso jaehrliche, halbjaehrliche oder vierteljaehrliche Betraege und die kuenftigen Stufen einer Staffelmiete. Steht bei einer Zeile einmalig, jaehrlich, je Quartal oder ein kuenftiges Datum, ist sie kein Eintrag hier. Derselbe Betrag vom Blatt steht nie in zwei Feldern: gehoert er zu einer Vorauszahlung, ist er kein Eintrag hier. Eine Sache, die mitvermietet ist, aber keinen eigenen Betrag hat, gehoert nicht hierher (ein Abstellplatz fuer ein Fahrzeug steht dann unter mitvermietet_ohne_preis). Eine Zeile wie \"Miete Stellplatz 70,00 EUR\" ist ein Eintrag mit der Art stellplatz und ihrem Betrag. Bei einem Gewerbe- oder Pachtvertrag ist die verpachtete Einheit selbst die Kaltmiete und kein Eintrag hier.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["art", "bezeichnung", "betrag", "fundstelle"],
+          "properties": {
+            "art": {
+              "type": "string",
+              "enum": [
+                "garage", "tiefgaragenstellplatz", "stellplatz", "carport", "duplexparker",
+                "keller", "dachboden", "abstellraum", "garten", "einbaukueche", "moeblierung",
+                "untermietzuschlag", "gewerbeanteil", "sonstiges"
+              ],
+              "description": "Was vermietet wird, eingeordnet. garage: Garage, Einzelgarage, Doppelgarage, Fertiggarage. tiefgaragenstellplatz: Tiefgarage, TG-Stellplatz, Stellplatz in der Tiefgarage. stellplatz: Stellplatz, Aussenstellplatz, Parkplatz, Kfz-Stellplatz. carport: Carport. duplexparker: Duplexparker, Doppelparker, Parklift. keller: Keller, Kellerraum, Kellerabteil. dachboden: Dachboden, Speicher, Bodenraum. abstellraum: Abstellraum, Abstellkammer, Lagerraum, Hobbyraum. garten: Garten, Gartenanteil, Gartennutzung. einbaukueche: Einbaukueche, Kuecheneinrichtung. moeblierung: Moeblierung, Moeblierungszuschlag, Moebel, auch einzelne Geraete wie eine Waschmaschine. untermietzuschlag: Untermietzuschlag. gewerbeanteil: Geschaeftsraeume, gewerblicher Teil, Buero oder Laden, wenn daneben eine eigene Zeile fuer die Wohnung steht. sonstiges: alles andere, auch eine Zeile, die nur Sonstiges heisst."
+            },
+            "bezeichnung": {
+              "type": ["string", "null"],
+              "maxLength": 120,
+              "description": "Was das Blatt zu Lage oder Nummer dieser Sache sagt, woertlich und ohne Deutung: etwa \"Nr. 4\", \"hinten links\", \"zweiter Stellplatz von rechts\". Die Art nicht wiederholen. Bei sonstiges das Wort vom Blatt, wofuer gezahlt wird. null, wenn das Blatt nichts weiter sagt."
+            },
+            "betrag": {
+              "type": ["string", "null"],
+              "description": "Der monatliche Betrag dieser Zeile als Zeichenkette, genau in der Schreibweise des Blattes und mit der Waehrung, wenn sie dabeisteht. Keine Zahl und keine Umrechnung. null, wenn die Zeile keinen Betrag nennt."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Die Zeile, aus der der Betrag stammt, woertlich. Nur die Zeile, in der der Wert steht, nicht die Zeilen darueber oder darunter."
+            }
+          }
+        }
+      },
+      "mitvermietet_ohne_preis": {
+        "type": "array",
+        "$comment": "Issue #787, Lasse 2026-10-07: ein Stellplatz, der mitvermietet ist und keinen eigenen Preis hat, steckt in der Miete der Wohnung. mietsachen fragt nur Zeilen mit Betrag ab, weil sie in die Summenprobe gehen; diese Liste geht in keine Rechnung ein. Nur Abstellplaetze fuer Fahrzeuge: Keller und Kueche ohne Preis haetten keine Folge.",
+        "description": "Jeder Abstellplatz fuer ein Fahrzeug, den der Vertrag als mitvermietet nennt, fuer den aber KEINE eigene Mietzeile mit Betrag dasteht: in der Beschreibung der Mietsache, unter Ausstattung oder in einer leeren Zeile wie \"Garage/Stellplatz\", wenn dort ein Kreuz, eine Anzahl, eine Nummer oder ein Strich steht. Ein durchgestrichenes oder ausgestrichenes Wort heisst NICHT vermietet und gehoert nicht hierher. Ein leeres Feld ohne Zeichen auch nicht. Was schon in mietsachen mit einem Betrag steht, nicht noch einmal. Keller, Dachboden, Kueche und Moebel gehoeren nicht hierher. Eine leere Liste ist der Normalfall.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["art", "bezeichnung", "zeichen", "fundstelle"],
+          "properties": {
+            "art": {
+              "type": "string",
+              "enum": ["garage", "tiefgaragenstellplatz", "stellplatz", "carport", "duplexparker"],
+              "description": "garage: Garage, Einzelgarage, Doppelgarage. tiefgaragenstellplatz: Tiefgarage, TG-Stellplatz. stellplatz: Stellplatz, Aussenstellplatz, Parkplatz. carport: Carport. duplexparker: Duplexparker, Doppelparker."
+            },
+            "bezeichnung": {
+              "type": ["string", "null"],
+              "maxLength": 120,
+              "description": "Was das Blatt zu Nummer oder Anzahl sagt, woertlich: etwa \"Nr. 1\", \"1\", \"hinten links\". Null, wenn nichts dasteht."
+            },
+            "zeichen": {
+              "type": "string",
+              "enum": ["kreuz", "anzahl_oder_nummer", "strich"],
+              "description": "Woran zu sehen ist, dass er mitvermietet ist: ein Kreuz oder Haken, eine Anzahl oder Nummer, oder nur ein Strich im Feld. Ein durchgestrichenes Wort ist keines davon."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Die Stelle, an der er genannt ist, woertlich."
+            }
+          }
+        }
+      },
+      "wohnungszubehoer": {
+        "type": "array",
+        "$comment": "ADR 0339, Lasse 2026-10-09: was ohne eigenen Preis zur Wohnung gehoert, wird vermerkt, auch Kueche und Moebel. Kreuze und Anzahlen liest der Server selbst aus dem Text; diese Liste ist fuer das, was als Freitext dasteht und keine Marke traegt. Sie geht in keine Rechnung ein.",
+        "description": "Was der Vertrag als Ausstattung oder Zubehoer der Wohnung im Freitext nennt, etwa unter \"Sonstiges/Wohnungszubehoer\", \"Wohnungszubehoer\" oder \"Ausstattung\": eine Einbaukueche, Kuechenmoebel, Moebel. Woertlich abschreiben, nicht zusammenfassen. Nicht hierher gehoeren Raeume (Zimmer, Kueche als Raum, Bad, Keller), Abstellplaetze, eine Sache mit eigenem Betrag (die steht in mietsachen) und eine gedruckte Zeile ohne Eintrag. Eine leere Liste, wenn nichts dasteht.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["art", "wortlaut", "fundstelle"],
+          "properties": {
+            "art": {
+              "type": "string",
+              "enum": ["einbaukueche", "moeblierung", "sonstiges"],
+              "description": "einbaukueche: Einbaukueche, Kuechenzeile, Kuechenmoebel, Kueche mit Geraeten. moeblierung: Moebel, Moeblierung. sonstiges: anderes Zubehoer."
+            },
+            "wortlaut": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Der Eintrag woertlich, etwa \"Einbaukueche ohne Elektrogeraete\" oder \"Kuechenmoebel\"."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Die Stelle, an der er steht, woertlich."
+            }
+          }
+        }
+      },
+      "gesamtmiete": {
+        "type": ["string", "null"],
+        "description": "Die im Vertrag ausgewiesene Gesamtmiete als Zeichenkette in der Schreibweise des Blattes, also die Summe aus Kaltmiete, den Betraegen der mitvermieteten Sachen und den Vorauszahlungen. Nur eintragen, wenn sie dort tatsaechlich steht — nicht selbst ausrechnen. Sie dient der Gegenprobe."
+      },
+      "gesamtmiete_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der die Gesamtmiete stammt, woertlich. Nur die Zeile, in der der Wert steht, nicht die Zeilen darueber oder darunter."
+      },
+      "kaution": {
+        "type": ["string", "null"],
+        "description": "Die vereinbarte Mietsicherheit als Zeichenkette in der Schreibweise des Blattes. Der volle Betrag, auch wenn er in Raten zu zahlen ist."
+      },
+      "kaution_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der Satz, aus dem die Kaution stammt, woertlich."
+      },
+
+      "umlagevereinbarung": {
+        "type": "array",
+        "description": "Welche Betriebskosten der Vertrag als umlagefaehig vereinbart, woertlich und in der Reihenfolge des Blattes. Das ist die Angabe, die spaeter darueber entscheidet, ob ueberhaupt etwas umgelegt werden darf. Verweist der Vertrag pauschal auf die Betriebskostenverordnung, gib genau einen Eintrag mit diesem Wortlaut aus. Findest du gar keine Vereinbarung, gib eine leere Liste aus — das ist ein haeufiger und gueltiger Befund und kein Fehler.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "fundstelle"],
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Die Kostenart woertlich vom Blatt, etwa \"Wasserversorgung\", \"Strassenreinigung\", \"Betriebskosten im Sinne der Betriebskostenverordnung\". Nicht auf einen Katalogbegriff uebersetzt: die Zuordnung ist nach ADR 0015 ein eigener Schritt mit Bestaetigung."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der Textausschnitt, aus dem dieser Eintrag stammt, woertlich."
+            }
+          }
+        }
+      },
+      "verteilerschluessel": {
+        "type": "array",
+        "description": "Nach welchem Massstab der Vertrag die Betriebskosten verteilt, woertlich. Ein im Vertrag genannter Schluessel geht dem Standard des Hauses vor, deshalb ist diese Angabe wertvoll. Sie wird dem Vermieter zur Bestaetigung vorgelegt, nie still uebernommen. Steht nichts dazu im Vertrag, gib eine leere Liste aus.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kostenart_text", "schluessel_text", "fundstelle"],
+          "properties": {
+            "kostenart_text": {
+              "type": ["string", "null"],
+              "description": "Fuer welche Kostenart der Schluessel gilt, woertlich. Gilt er fuer alle, bleibt dieses Feld null."
+            },
+            "schluessel_text": {
+              "type": "string",
+              "description": "Der Massstab woertlich, etwa \"Wohnflaeche\", \"Anzahl der Personen\", \"Wohneinheiten\", \"Verbrauch\"."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der Textausschnitt, aus dem dieser Eintrag stammt, woertlich."
+            }
+          }
+        }
+      },
+
+      "mieter_iban": {
+        "type": ["string", "null"],
+        "description": "Die IBAN, von der die Miete gezahlt wird, also das Konto des Mieters. Ausdruecklich NICHT das Konto des Vermieters, auf das gezahlt wird — das ist der haeufigere Fall auf dem Blatt und der falsche. Steht nur das Vermieterkonto da, bleibt dieses Feld null. Woertlich, mit oder ohne Leerzeichen, wie es dasteht."
+      },
+      "mieter_iban_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, aus der die IBAN stammt, woertlich und mit der Beschriftung davor, damit zu pruefen ist, wessen Konto gemeint war."
+      },
+      "mieter_email": {
+        "type": ["string", "null"],
+        "description": "E-Mail-Adresse des Mieters, falls der Vertrag eine nennt. Nicht die des Vermieters."
+      },
+      "mieter_email_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, in der die E-Mail-Adresse steht, woertlich, mit der Beschriftung davor."
+      },
+      "mieter_telefon": {
+        "type": ["string", "null"],
+        "description": "Telefonnummer des Mieters, falls der Vertrag eine nennt. Nur eine Nummer, die der Vertrag dem Mieter zuordnet, etwa im Block des Mieters. Nicht die des Vermieters, und keine Randnotiz mit einem anderen Namen oder Zusatz."
+      },
+      "mieter_telefon_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, in der die Nummer steht, woertlich, mit der Beschriftung davor, damit zu pruefen ist, wessen Nummer gemeint war."
+      },
+      "personenzahl_bei_einzug": {
+        "type": ["string", "null"],
+        "description": "Wie viele Personen laut Vertrag in die Wohnung einziehen, als Zeichenkette. Viele Vertraege nennen sie, viele nicht. Zaehle nicht selbst die genannten Mieter zusammen: gemeint ist eine ausdrueckliche Angabe im Vertrag. Ohne sie bleiben Wert und Fundstelle null."
+      },
+      "personenzahl_bei_einzug_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Die Zeile, in der die Personenzahl steht, woertlich."
+      }
+    }
+  }
+}

@@ -1,0 +1,128 @@
+/* Gestaltung der Erfassungsmaske unter /erfassung.
+
+   Lag bis zum Zusammenfuehren der beiden Repositories als app/globals.css im
+   Wurzelverzeichnis. Dort steht jetzt die Gestaltung der Oberflaeche. Diese
+   Datei wird nur von app/erfassung/page.tsx eingebunden und faellt mit der
+   Maske weg, sobald die Stammdatenseiten angebunden sind.
+
+   Bewusst ohne Gestaltung. Nur so viel, dass Formulare lesbar und bedienbar
+   sind: Beschriftung, Reihenfolge, Felder. Kein Farbschema, keine Ausarbeitung.
+   Das Aussehen kommt spaeter. */
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+  padding: 1.5rem;
+}
+
+main { max-width: 60rem; margin: 0 auto; }
+
+h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.2rem; margin: 0 0 .25rem; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
+
+section {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid;
+}
+
+.einleitung { margin: 0 0 1rem; max-width: 46rem; }
+
+fieldset { margin: 1rem 0; padding: .75rem 1rem 1rem; }
+legend { font-weight: bold; padding: 0 .35rem; }
+
+.feld { margin: 0 0 .85rem; }
+.feld-label { display: block; margin-bottom: .15rem; }
+.feld-hinweis { display: block; margin-top: .25rem; font-size: .875rem; }
+
+.zeile { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.zeile > .feld { flex: 1 1 12rem; min-width: 10rem; }
+
+input[type="text"], input:not([type]), input[type="date"], select, textarea {
+  font: inherit;
+  padding: .25rem .35rem;
+  width: 100%;
+  max-width: 26rem;
+}
+input[type="checkbox"] { width: auto; }
+
+button { font: inherit; padding: .3rem .7rem; margin: .25rem .5rem .25rem 0; }
+
+table { border-collapse: collapse; margin: .5rem 0 1rem; }
+th, td { border: 1px solid; padding: .3rem .6rem; text-align: left; }
+
+/* Strich links am 2026-09-19 entfallen, wie ueberall sonst. -> ADR 0131 */
+.position { margin: .75rem 0; padding: .5rem 0 .5rem .75rem; }
+.klaerung { margin: .35rem 0; padding: .4rem .6rem; border: 1px solid; max-width: 46rem; }
+.stufe { padding: .5rem .75rem; border: 1px solid; max-width: 46rem; }
+
+/* Fragezeichen mit Erklaerung. Reagiert auf Mauszeiger, auf Tastatur und
+   auf Antippen, damit die Erklaerung ueberall erreichbar ist. */
+.hilfe { position: relative; display: inline-block; }
+
+.hilfe-knopf {
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  margin: 0 0 0 .15rem;
+  cursor: help;
+  border-radius: 50%;
+}
+
+.hilfe-text {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 1.6rem;
+  z-index: 10;
+  width: 24rem;
+  max-width: 80vw;
+  padding: .55rem .7rem;
+  border: 1px solid;
+  background: Canvas;
+  color: CanvasText;
+  font-size: .875rem;
+  font-weight: normal;
+  line-height: 1.45;
+}
+
+.hilfe:hover .hilfe-text,
+.hilfe:focus-within .hilfe-text,
+.hilfe-text[data-offen="ja"] { display: block; }
+
+@media (max-width: 40rem) {
+  .zeile { display: block; }
+  .hilfe-text { left: auto; right: 0; }
+}
+
+.verteilung { margin: .5rem 0 .75rem; }
+.verteilung-kopf { margin: 0 0 .25rem; font-weight: bold; }
+.verteilung table { margin: .25rem 0; }
+.verteilung input { max-width: 9rem; }
+
+.bestaetigen { margin-top: 1rem; padding-top: .5rem; border-top: 1px dashed; }
+.bestaetigen h3 { margin-top: .5rem; }
+ul.offen { margin: .35rem 0 .75rem; padding-left: 1.25rem; }
+ul.offen li { margin: .15rem 0; }
+
+.speichern { font-weight: bold; padding: .5rem 1.1rem; }
+.speichern-fussnote { margin: .35rem 0 0; font-size: .875rem; max-width: 40rem; }
+.gespeichert { padding: .5rem .75rem; border: 2px solid; max-width: 40rem; font-weight: bold; }
+
+.fehlt { padding: .4rem .6rem; border: 1px solid; max-width: 46rem; }
+.vollstaendig { max-width: 46rem; }
+
+/* Traegt nur die Sperre, keine eigene Darstellung. */
+fieldset.felder { border: 0; padding: 0; margin: 0; }
+.hilfe-knopf { display: inline-block; text-align: center; user-select: none; border: 1px solid; }
+
+.einlesen { margin: .75rem 0; padding: .6rem .8rem; border: 2px solid; max-width: 46rem; }
+.einlesen p { margin: 0 0 .5rem; }

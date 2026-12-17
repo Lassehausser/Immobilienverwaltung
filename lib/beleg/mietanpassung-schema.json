@@ -1,0 +1,227 @@
+{
+  "$comment": "Viertes Ausgabeschema, nur fuer die Mietanpassung: ein Schreiben, das Miete oder Vorauszahlung eines bestehenden Mietverhaeltnisses ab einem Stichtag aendert — Mieterhoehung, Zustimmungsverlangen, Anpassung der Vorauszahlung, Modernisierungs-, Index- oder Staffelanpassung. Begruendung in ADR 0085. Anlass war ein gemessener Fall vom 2026-09-11: ein Erhoehungsschreiben wurde als Mietvertrag gelesen, mit der ALTEN Miete als Kaltmiete, Konfidenz 1 und jedem Feld verankert — und die neue Miete, der einzige Grund fuer das Blatt, kam nirgends an. Deshalb fragt dieses Schema jeden Betrag ZWEIMAL ab, alt und neu, und niemals nur einmal: ein einzelner Betrag auf so einem Blatt ist mehrdeutig. Es bleibt ein Sperrfach nach ADR 0040, eine Kostenzeile entsteht daraus nie. Aufbau wie mietvertrag-schema.json: erst die Gegenprobe der Art, dann das Unklare, dann die Werte in der Leserichtung des Blattes, zu jedem Kopffeld die woertliche Fundstelle. Betraege sind Zeichenketten in der Schreibweise des Blattes, nie Zahlen — AGENTS.md Regel 1. Seit ADR 0226 zwei Angaben mehr: der Erhoehungsbetrag, der einzige Betrag, der nur einmal gefragt wird, weil er eine Differenz ist und keine Spalte, und ob das Schreiben die Miete nur bestaetigt. Seit ADR 0392 eine Liste mehr: weitere eigene Schreiben in derselben Datei, je Schreiben ein Eintrag mit seinen eigenen Werten. Am 2026-10-08 standen eine Bestaetigung von 2025 und eine Erhoehung von 2019 in einer Datei; gelesen wurde nur eines, und das andere ging verloren. Die Datei bleibt ganz, je Schreiben entsteht eine Mietanpassung. Seit ADR 0479 eine Liste mehr: die mitvermieteten Sachen mit Betrag alt und neu, damit eine Garage mit der Miete steigt.",
+  "name": "mietanpassung",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "dokumentart",
+      "anmerkung",
+      "anlass",
+      "vermieter",
+      "vermieter_fundstelle",
+      "mieter",
+      "objekt_strasse",
+      "objekt_hausnummer",
+      "objekt_plz",
+      "objekt_ort",
+      "anschrift_fundstelle",
+      "einheit_lage",
+      "einheit_lage_fundstelle",
+      "schreiben_datum",
+      "schreiben_datum_fundstelle",
+      "gilt_ab",
+      "gilt_ab_fundstelle",
+      "kaltmiete_alt",
+      "kaltmiete_alt_fundstelle",
+      "kaltmiete_neu",
+      "kaltmiete_neu_fundstelle",
+      "vorauszahlung_betriebskosten_alt",
+      "vorauszahlung_betriebskosten_alt_fundstelle",
+      "vorauszahlung_betriebskosten_neu",
+      "vorauszahlung_betriebskosten_neu_fundstelle",
+      "vorauszahlung_heizkosten_alt",
+      "vorauszahlung_heizkosten_alt_fundstelle",
+      "vorauszahlung_heizkosten_neu",
+      "vorauszahlung_heizkosten_neu_fundstelle",
+      "gesamtmiete_alt",
+      "gesamtmiete_alt_fundstelle",
+      "gesamtmiete_neu",
+      "gesamtmiete_neu_fundstelle",
+      "erhoehung_betrag",
+      "erhoehung_betrag_fundstelle",
+      "mietsachen",
+      "nur_bestaetigung",
+      "zustimmung_erforderlich",
+      "zustimmung_datum",
+      "zustimmung_fundstelle",
+      "weitere_schreiben"
+    ],
+    "properties": {
+      "dokumentart": {
+        "type": "string",
+        "enum": ["mietanpassung", "mietvertrag", "sonstiges", "unlesbar"],
+        "description": "Bestaetige, dass wirklich ein Anpassungsschreiben vorliegt. Dieses Schema wird erst gelesen, nachdem ein erster Durchgang das Blatt als Mietanpassung eingeordnet hat; hier ist die Gegenprobe. Eine Mietanpassung ist ein Schreiben oder eine Vereinbarung zu einem BESTEHENDEN Mietverhaeltnis, das Miete oder Vorauszahlung ab einem Stichtag aendert: Mieterhoehung, Zustimmungsverlangen, Anpassung der Betriebskostenvorauszahlung, Modernisierungs-, Index- oder Staffelanpassung. Erkennbar an Worten wie \"alt\" und \"neu\", \"bisher\" und \"kuenftig\", \"ab dem\", \"zum 1.\", \"Erhoehung\", \"Anpassung\", \"Zustimmung\". Ist es der Vertrag selbst, der das Mietverhaeltnis begruendet: mietvertrag. Ist es etwas anderes: sonstiges. Nicht zu entziffern: unlesbar."
+      },
+      "anmerkung": {
+        "type": ["string", "null"],
+        "description": "Was beim Lesen unsicher war, ein Satz. Etwa: das Schreiben nennt zwei Stichtage; die Tabelle hat drei Spalten; die Zustimmung ist unterschrieben, aber ohne Datum. Leer lassen, wenn nichts unklar war."
+      },
+      "anlass": {
+        "type": ["string", "null"],
+        "description": "Weshalb angepasst wird, als eines dieser Woerter: \"mieterhoehung\" (Erhoehung der Kaltmiete, etwa mit Verweis auf die ortsuebliche Vergleichsmiete oder einen Mietspiegel), \"vorauszahlungsanpassung\" (nur die Vorauszahlung auf Betriebs- oder Heizkosten aendert sich, meist nach einer Abrechnung), \"modernisierung\" (Erhoehung nach Modernisierung), \"indexmiete\", \"staffelmiete\", \"sonstiges\". Null, wenn das Blatt keinen Anlass erkennen laesst."
+      },
+      "vermieter": {
+        "type": ["string", "null"],
+        "description": "Wer das Schreiben absendet, woertlich vom Blatt: Name der Person, GbR oder Verwaltung. Bei einem Schreiben des Vermieters ist das der Absender im Briefkopf."
+      },
+      "vermieter_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der Textausschnitt, aus dem der Vermieter stammt, woertlich."
+      },
+      "mieter": {
+        "type": "array",
+        "description": "Alle Personen, an die sich das Schreiben richtet, in der Reihenfolge des Blattes. Bei einem Ehepaar oder einer Wohngemeinschaft mehrere Eintraege. Der Vermieter gehoert nicht hierher.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vorname", "nachname", "fundstelle"],
+          "properties": {
+            "vorname": { "type": ["string", "null"], "description": "Vorname, woertlich vom Blatt." },
+            "nachname": { "type": ["string", "null"], "description": "Nachname, woertlich vom Blatt." },
+            "fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, in dem der Name steht, woertlich — etwa die Anschriftzeile oder die Anrede." }
+          }
+        }
+      },
+      "objekt_strasse": {
+        "type": ["string", "null"],
+        "description": "Strasse der Wohnung, um die es geht, ohne Hausnummer. Das ist in der Regel die Anschrift des Empfaengers, nicht die des Absenders."
+      },
+      "objekt_hausnummer": { "type": ["string", "null"], "description": "Hausnummer der Wohnung, samt Zusatz wie \"27a\"." },
+      "objekt_plz": { "type": ["string", "null"], "description": "Postleitzahl der Wohnung, fuenf Ziffern." },
+      "objekt_ort": { "type": ["string", "null"], "description": "Ort der Wohnung." },
+      "anschrift_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der Textausschnitt, in dem die Anschrift der Wohnung steht, woertlich und als eine Zeile."
+      },
+      "einheit_lage": {
+        "type": ["string", "null"],
+        "description": "Wo im Haus die Wohnung liegt, woertlich, etwa \"2. OG links\" oder \"Wohnung 3\". Null, wenn das Schreiben es nicht nennt."
+      },
+      "einheit_lage_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt zur Lage der Wohnung, woertlich." },
+      "schreiben_datum": {
+        "type": ["string", "null"],
+        "description": "Datum des Schreibens als JJJJ-MM-TT. Das ist das Datum im Briefkopf, nicht der Stichtag der Anpassung und nicht das Datum einer Zustimmung. Stehen in der Datei mehrere eigene Schreiben, das Datum des ersten; die weiteren stehen unter weitere_schreiben."
+      },
+      "schreiben_datum_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, aus dem das Datum des Schreibens stammt, woertlich." },
+      "gilt_ab": {
+        "type": ["string", "null"],
+        "description": "Ab welchem Tag die neuen Betraege gelten, als JJJJ-MM-TT. Steht auf dem Blatt meist als \"ab dem 01.07.2025\", \"zum 1. Juli 2025\" oder in der Spaltenueberschrift der Tabelle. Das ist der wichtigste Wert dieses Schemas: ohne ihn ist die Anpassung nicht einzuordnen. Bestaetigt das Schreiben nur die geltende Miete und sagt nicht, seit wann, bleibt er leer."
+      },
+      "gilt_ab_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, aus dem der Stichtag stammt, woertlich." },
+      "kaltmiete_alt": {
+        "type": ["string", "null"],
+        "description": "Die bisherige Kaltmiete als Zeichenkette in der Schreibweise des Blattes, etwa \"970,00\". Heisst auf dem Blatt oft \"derzeit\", \"bisher\", \"alt\", \"Miete (netto-kalt)\" in der linken Spalte. Ausdruecklich keine Zahl: eine Fliesskommazahl ist der eine Weg, auf dem ein Geldbetrag an AGENTS.md Regel 1 vorbeikaeme. Null, wenn das Blatt keine bisherige Miete nennt."
+      },
+      "kaltmiete_alt_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, aus dem die bisherige Kaltmiete stammt, woertlich." },
+      "kaltmiete_neu": {
+        "type": ["string", "null"],
+        "description": "Die kuenftige Kaltmiete als Zeichenkette in der Schreibweise des Blattes. Heisst auf dem Blatt oft \"kuenftig\", \"neu\", \"ab dem\", steht in der rechten Spalte der Tabelle. Nie mit der bisherigen verwechseln: die neue ist die, die ab dem Stichtag gilt. Steht die neue Miete mit \"zuzueglich Nebenkosten\", \"zzgl. NK\", \"zusaetzlich Nebenkosten\" oder \"plus Betriebskosten\" da, ist sie die Kaltmiete und gehoert hierher, nicht unter gesamtmiete_neu. Bei \"Erhoehung um 50,00 EUR auf 590,00 EUR zuzueglich Nebenkosten\" steht hier \"590,00\"."
+      },
+      "kaltmiete_neu_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, aus dem die kuenftige Kaltmiete stammt, woertlich." },
+      "vorauszahlung_betriebskosten_alt": {
+        "type": ["string", "null"],
+        "description": "Die bisherige monatliche Vorauszahlung auf die Betriebskosten, Zeichenkette in der Schreibweise des Blattes. Heisst oft \"VZ-Betriebskosten\", \"Nebenkostenvorauszahlung\". Null, wenn das Blatt sie nicht nennt."
+      },
+      "vorauszahlung_betriebskosten_alt_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich." },
+      "vorauszahlung_betriebskosten_neu": {
+        "type": ["string", "null"],
+        "description": "Die kuenftige monatliche Vorauszahlung auf die Betriebskosten. Steht derselbe Betrag in beiden Spalten, ist er trotzdem hier einzutragen — dann aendert sich diese Vorauszahlung nicht, und das ist eine Auskunft."
+      },
+      "vorauszahlung_betriebskosten_neu_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich." },
+      "vorauszahlung_heizkosten_alt": {
+        "type": ["string", "null"],
+        "description": "Die bisherige monatliche Vorauszahlung auf Heizung und Warmwasser, wenn das Blatt sie getrennt ausweist. Null, wenn nicht."
+      },
+      "vorauszahlung_heizkosten_alt_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich." },
+      "vorauszahlung_heizkosten_neu": {
+        "type": ["string", "null"],
+        "description": "Die kuenftige monatliche Vorauszahlung auf Heizung und Warmwasser, wenn getrennt ausgewiesen. Null, wenn nicht."
+      },
+      "vorauszahlung_heizkosten_neu_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich." },
+      "gesamtmiete_alt": {
+        "type": ["string", "null"],
+        "description": "Die bisherige monatliche Gesamtzahlung, wenn sie auf dem Blatt steht — etwa in der Zeile \"Insgesamt\" oder \"zusammen\". Nur eintragen, wenn sie dort tatsaechlich steht, nicht selbst ausrechnen. Sie dient der Gegenprobe."
+      },
+      "gesamtmiete_alt_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich." },
+      "gesamtmiete_neu": {
+        "type": ["string", "null"],
+        "description": "Die kuenftige monatliche Gesamtzahlung, wenn sie auf dem Blatt steht. Nur eintragen, wenn sie dort steht, nicht selbst ausrechnen. Ein Betrag \"zuzueglich Nebenkosten\" ist keine Gesamtzahlung, sondern die Kaltmiete: er gehoert unter kaltmiete_neu."
+      },
+      "gesamtmiete_neu_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich." },
+      "erhoehung_betrag": {
+        "type": ["string", "null"],
+        "description": "Um wieviel die Kaltmiete steigt, wenn das Schreiben es als Betrag nennt, Zeichenkette in der Schreibweise des Blattes. Bei \"Erhoehung um 50,00 EUR auf 590,00 EUR zuzueglich Nebenkosten\" steht hier \"50,00\", und \"590,00\" ist die neue Kaltmiete. Nur eintragen, wenn der Betrag dasteht, nicht aus alt und neu ausrechnen. Null, wenn das Schreiben keinen Erhoehungsbetrag nennt."
+      },
+      "erhoehung_betrag_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, aus dem der Erhoehungsbetrag stammt, woertlich." },
+      "mietsachen": {
+        "type": "array",
+        "description": "Jede weitere monatliche Mietzeile neben der Kaltmiete der Wohnung, die das Schreiben mit Betrag nennt und die keine Vorauszahlung ist, etwa Garage, Stellplatz oder Einbaukueche, als eigener Eintrag in der Reihenfolge des Blattes. Seit ADR 0479: am 2026-11-09 stand eine Garage mit 75,00 alt und 85,00 neu in der Tabelle einer Mieterhoehung, und sie ging verloren. Steht die Sache nur in einer Spalte, bleibt die andere null. Leer, wenn das Schreiben keine solche Zeile nennt. Nur fuer das erste Schreiben der Datei.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["art", "betrag_alt", "betrag_alt_fundstelle", "betrag_neu", "fundstelle"],
+          "properties": {
+            "art": {"type": "string", "enum": ["garage", "tiefgaragenstellplatz", "stellplatz", "carport", "duplexparker", "keller", "dachboden", "abstellraum", "garten", "einbaukueche", "moeblierung", "untermietzuschlag", "gewerbeanteil", "sonstiges"], "description": "Was vermietet wird, eingeordnet wie im Mietvertrag: garage, tiefgaragenstellplatz, stellplatz, carport, duplexparker, keller, dachboden, abstellraum, garten, einbaukueche, moeblierung, untermietzuschlag, gewerbeanteil, sonst sonstiges."},
+            "betrag_alt": {"type": ["string", "null"], "description": "Der bisherige monatliche Betrag dieser Zeile als Zeichenkette in der Schreibweise des Blattes. Null, wenn das Blatt keinen nennt."},
+            "betrag_alt_fundstelle": {"type": ["string", "null"], "description": "Die Zeile, aus der der bisherige Betrag stammt, woertlich."},
+            "betrag_neu": {"type": ["string", "null"], "description": "Der kuenftige monatliche Betrag dieser Zeile als Zeichenkette in der Schreibweise des Blattes. Steht derselbe Betrag in beiden Spalten, ist er trotzdem hier einzutragen."},
+            "fundstelle": {"type": ["string", "null"], "description": "Die Zeile, aus der der kuenftige Betrag stammt, woertlich."}
+          }
+        }
+      },
+      "nur_bestaetigung": {
+        "type": ["boolean", "null"],
+        "description": "Wahr, wenn das Schreiben die geltende Miete nur bestaetigt oder mitteilt und nichts aendert, etwa \"Bestaetigung der Miethoehe\" oder eine Aufstellung der heutigen Miete. Dann stehen die genannten Betraege unter den _neu-Feldern, die _alt-Felder bleiben leer, und gilt_ab bleibt leer, wenn das Schreiben nicht sagt, seit wann die Betraege gelten. Falsch bei jeder Erhoehung oder Anpassung. Null, wenn nicht zu erkennen."
+      },
+      "zustimmung_erforderlich": {
+        "type": ["boolean", "null"],
+        "description": "Wahr, wenn das Schreiben den Mieter um Zustimmung bittet oder eine Zustimmungserklaerung vorsieht (\"Wir bitten Sie, ... zuzustimmen\", \"Einverstanden\", \"Zustimmungserklaerung\"). Falsch, wenn die Anpassung einseitig mitgeteilt wird, etwa eine Vorauszahlungsanpassung nach einer Abrechnung. Null, wenn nicht zu erkennen."
+      },
+      "zustimmung_datum": {
+        "type": ["string", "null"],
+        "description": "Wann der Mieter zugestimmt hat, als JJJJ-MM-TT — das handschriftliche Datum neben \"Einverstanden\" oder bei den Unterschriften der Mieter. Null, wenn keine Zustimmung auf dem Blatt steht oder sie ohne Datum ist."
+      },
+      "zustimmung_fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, aus dem die Zustimmung samt Datum stammt, woertlich." },
+      "weitere_schreiben": {
+        "type": "array",
+        "description": "Weitere eigene Schreiben in DERSELBEN Datei, je Schreiben ein Eintrag. Ein weiteres Schreiben beginnt mit eigenem Briefkopf und eigenem Datum, etwa eine Bestaetigung der Miethoehe von 2025 und dahinter eine Erhoehung von 2019 in einer Datei. Dann gehoeren die Felder oben NUR zum ersten Schreiben der Datei, und jedes weitere steht hier, mit seinen eigenen Werten und Fundstellen; nie Werte aus zwei Schreiben in einem Eintrag mischen. Empfaenger, Anschrift und Lage stehen nur oben. Eine Zustimmungsseite, eine Anlage oder eine Berechnung zum selben Schreiben ist KEIN weiteres Schreiben. Leer, wenn die Datei nur ein Schreiben enthaelt.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schreiben_datum", "schreiben_datum_fundstelle", "anlass", "gilt_ab", "gilt_ab_fundstelle", "kaltmiete_alt", "kaltmiete_alt_fundstelle", "kaltmiete_neu", "kaltmiete_neu_fundstelle", "vorauszahlung_betriebskosten_alt", "vorauszahlung_betriebskosten_alt_fundstelle", "vorauszahlung_betriebskosten_neu", "vorauszahlung_betriebskosten_neu_fundstelle", "vorauszahlung_heizkosten_alt", "vorauszahlung_heizkosten_alt_fundstelle", "vorauszahlung_heizkosten_neu", "vorauszahlung_heizkosten_neu_fundstelle", "gesamtmiete_alt", "gesamtmiete_alt_fundstelle", "gesamtmiete_neu", "gesamtmiete_neu_fundstelle", "erhoehung_betrag", "erhoehung_betrag_fundstelle", "nur_bestaetigung", "zustimmung_erforderlich", "zustimmung_datum", "zustimmung_fundstelle"],
+          "properties": {
+            "schreiben_datum": {"type": ["string", "null"], "description": "Datum des Schreibens als JJJJ-MM-TT. Das ist das Datum im Briefkopf, nicht der Stichtag der Anpassung und nicht das Datum einer Zustimmung."},
+            "schreiben_datum_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt, aus dem das Datum des Schreibens stammt, woertlich."},
+            "anlass": {"type": ["string", "null"], "description": "Weshalb angepasst wird, als eines dieser Woerter: \"mieterhoehung\" (Erhoehung der Kaltmiete, etwa mit Verweis auf die ortsuebliche Vergleichsmiete oder einen Mietspiegel), \"vorauszahlungsanpassung\" (nur die Vorauszahlung auf Betriebs- oder Heizkosten aendert sich, meist nach einer Abrechnung), \"modernisierung\" (Erhoehung nach Modernisierung), \"indexmiete\", \"staffelmiete\", \"sonstiges\". Null, wenn das Blatt keinen Anlass erkennen laesst."},
+            "gilt_ab": {"type": ["string", "null"], "description": "Ab welchem Tag die neuen Betraege gelten, als JJJJ-MM-TT. Steht auf dem Blatt meist als \"ab dem 01.07.2025\", \"zum 1. Juli 2025\" oder in der Spaltenueberschrift der Tabelle. Das ist der wichtigste Wert dieses Schemas: ohne ihn ist die Anpassung nicht einzuordnen. Bestaetigt das Schreiben nur die geltende Miete und sagt nicht, seit wann, bleibt er leer."},
+            "gilt_ab_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt, aus dem der Stichtag stammt, woertlich."},
+            "kaltmiete_alt": {"type": ["string", "null"], "description": "Die bisherige Kaltmiete als Zeichenkette in der Schreibweise des Blattes, etwa \"970,00\". Heisst auf dem Blatt oft \"derzeit\", \"bisher\", \"alt\", \"Miete (netto-kalt)\" in der linken Spalte. Ausdruecklich keine Zahl: eine Fliesskommazahl ist der eine Weg, auf dem ein Geldbetrag an AGENTS.md Regel 1 vorbeikaeme. Null, wenn das Blatt keine bisherige Miete nennt."},
+            "kaltmiete_alt_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt, aus dem die bisherige Kaltmiete stammt, woertlich."},
+            "kaltmiete_neu": {"type": ["string", "null"], "description": "Die kuenftige Kaltmiete als Zeichenkette in der Schreibweise des Blattes. Heisst auf dem Blatt oft \"kuenftig\", \"neu\", \"ab dem\", steht in der rechten Spalte der Tabelle. Nie mit der bisherigen verwechseln: die neue ist die, die ab dem Stichtag gilt. Steht die neue Miete mit \"zuzueglich Nebenkosten\", \"zzgl. NK\", \"zusaetzlich Nebenkosten\" oder \"plus Betriebskosten\" da, ist sie die Kaltmiete und gehoert hierher, nicht unter gesamtmiete_neu. Bei \"Erhoehung um 50,00 EUR auf 590,00 EUR zuzueglich Nebenkosten\" steht hier \"590,00\"."},
+            "kaltmiete_neu_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt, aus dem die kuenftige Kaltmiete stammt, woertlich."},
+            "vorauszahlung_betriebskosten_alt": {"type": ["string", "null"], "description": "Die bisherige monatliche Vorauszahlung auf die Betriebskosten, Zeichenkette in der Schreibweise des Blattes. Heisst oft \"VZ-Betriebskosten\", \"Nebenkostenvorauszahlung\". Null, wenn das Blatt sie nicht nennt."},
+            "vorauszahlung_betriebskosten_alt_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich."},
+            "vorauszahlung_betriebskosten_neu": {"type": ["string", "null"], "description": "Die kuenftige monatliche Vorauszahlung auf die Betriebskosten. Steht derselbe Betrag in beiden Spalten, ist er trotzdem hier einzutragen — dann aendert sich diese Vorauszahlung nicht, und das ist eine Auskunft."},
+            "vorauszahlung_betriebskosten_neu_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich."},
+            "vorauszahlung_heizkosten_alt": {"type": ["string", "null"], "description": "Die bisherige monatliche Vorauszahlung auf Heizung und Warmwasser, wenn das Blatt sie getrennt ausweist. Null, wenn nicht."},
+            "vorauszahlung_heizkosten_alt_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich."},
+            "vorauszahlung_heizkosten_neu": {"type": ["string", "null"], "description": "Die kuenftige monatliche Vorauszahlung auf Heizung und Warmwasser, wenn getrennt ausgewiesen. Null, wenn nicht."},
+            "vorauszahlung_heizkosten_neu_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich."},
+            "gesamtmiete_alt": {"type": ["string", "null"], "description": "Die bisherige monatliche Gesamtzahlung, wenn sie auf dem Blatt steht — etwa in der Zeile \"Insgesamt\" oder \"zusammen\". Nur eintragen, wenn sie dort tatsaechlich steht, nicht selbst ausrechnen. Sie dient der Gegenprobe."},
+            "gesamtmiete_alt_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich."},
+            "gesamtmiete_neu": {"type": ["string", "null"], "description": "Die kuenftige monatliche Gesamtzahlung, wenn sie auf dem Blatt steht. Nur eintragen, wenn sie dort steht, nicht selbst ausrechnen. Ein Betrag \"zuzueglich Nebenkosten\" ist keine Gesamtzahlung, sondern die Kaltmiete: er gehoert unter kaltmiete_neu."},
+            "gesamtmiete_neu_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt dazu, woertlich."},
+            "erhoehung_betrag": {"type": ["string", "null"], "description": "Um wieviel die Kaltmiete steigt, wenn das Schreiben es als Betrag nennt, Zeichenkette in der Schreibweise des Blattes. Bei \"Erhoehung um 50,00 EUR auf 590,00 EUR zuzueglich Nebenkosten\" steht hier \"50,00\", und \"590,00\" ist die neue Kaltmiete. Nur eintragen, wenn der Betrag dasteht, nicht aus alt und neu ausrechnen. Null, wenn das Schreiben keinen Erhoehungsbetrag nennt."},
+            "erhoehung_betrag_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt, aus dem der Erhoehungsbetrag stammt, woertlich."},
+            "nur_bestaetigung": {"type": ["boolean", "null"], "description": "Wahr, wenn das Schreiben die geltende Miete nur bestaetigt oder mitteilt und nichts aendert, etwa \"Bestaetigung der Miethoehe\" oder eine Aufstellung der heutigen Miete. Dann stehen die genannten Betraege unter den _neu-Feldern, die _alt-Felder bleiben leer, und gilt_ab bleibt leer, wenn das Schreiben nicht sagt, seit wann die Betraege gelten. Falsch bei jeder Erhoehung oder Anpassung. Null, wenn nicht zu erkennen."},
+            "zustimmung_erforderlich": {"type": ["boolean", "null"], "description": "Wahr, wenn das Schreiben den Mieter um Zustimmung bittet oder eine Zustimmungserklaerung vorsieht (\"Wir bitten Sie, ... zuzustimmen\", \"Einverstanden\", \"Zustimmungserklaerung\"). Falsch, wenn die Anpassung einseitig mitgeteilt wird, etwa eine Vorauszahlungsanpassung nach einer Abrechnung. Null, wenn nicht zu erkennen."},
+            "zustimmung_datum": {"type": ["string", "null"], "description": "Wann der Mieter zugestimmt hat, als JJJJ-MM-TT — das handschriftliche Datum neben \"Einverstanden\" oder bei den Unterschriften der Mieter. Null, wenn keine Zustimmung auf dem Blatt steht oder sie ohne Datum ist."},
+            "zustimmung_fundstelle": {"type": ["string", "null"], "description": "Der Textausschnitt, aus dem die Zustimmung samt Datum stammt, woertlich."}
+          }
+        }
+      }
+    }
+  }
+}

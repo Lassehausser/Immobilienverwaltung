@@ -1,0 +1,387 @@
+{
+  "$comment": "Ausgabeschema der Belegextraktion. Gelesen von scripts/messe-extraktion.mjs und spaeter vom Extraktionsweg unter app/api/. Eine Datei fuer beide, damit Messung und Betrieb nicht auseinanderlaufen. Aufbau folgt docs/schema-README.md: ein Beleg traegt n Kostenpositionen, und der Leistungszeitraum steht an der Position, nicht am Beleg. Die Reihenfolge der Felder ist Absicht (ADR 0042): erst die Einordnung, dann das Unklare, dann die Werte in der Leserichtung des Blattes. Die Betragsfelder folgen EN 16931 (ADR 0056). Die Dokumentart messdienstabrechnung wird NICHT mit diesem Schema gelesen, sondern mit messdienst-schema.json.",
+  "name": "beleg",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "dokumentart",
+      "anmerkung",
+      "lieferant",
+      "lieferant_fundstelle",
+      "empfaenger",
+      "empfaenger_fundstelle",
+      "rechnungsnummer",
+      "rechnungsnummer_fundstelle",
+      "kassenzeichen",
+      "kassenzeichen_fundstelle",
+      "rechnungsdatum",
+      "rechnungsdatum_fundstelle",
+      "rechnungsnummern",
+      "rechnungsdaten",
+      "leistungszeitraum_von",
+      "leistungszeitraum_bis",
+      "leistungszeitraum_fundstelle",
+      "ueberschrift",
+      "ueberschrift_fundstelle",
+      "betreff",
+      "betreff_fundstelle",
+      "gewerk_briefkopf",
+      "gewerk_briefkopf_fundstelle",
+      "wohnung",
+      "wohnung_fundstelle",
+      "positionen",
+      "zwischensummen",
+      "nettobetrag",
+      "nettobetrag_fundstelle",
+      "steueraufteilung",
+      "bruttobetrag",
+      "bruttobetrag_fundstelle",
+      "bereits_gezahlt",
+      "zahlbetrag",
+      "zahlbetrag_fundstelle",
+      "skonto_betrag",
+      "lohnkosten_gesamt",
+      "lohnkosten_fundstelle",
+      "gezahlt_betrag",
+      "gezahlt_datum",
+      "gezahlt_fundstelle"
+    ],
+    "properties": {
+      "dokumentart": {
+        "type": "string",
+        "enum": [
+          "rechnung",
+          "abschlagsrechnung",
+          "gebuehrenbescheid",
+          "versicherungsbeitrag",
+          "mahnung",
+          "messdienstabrechnung",
+          "hausgeldabrechnung",
+          "leistungsnachweis",
+          "lieferschein",
+          "informationsblatt",
+          "eigene_notiz",
+          "eigene_abrechnung",
+          "mietvertrag",
+          "mietanpassung",
+          "angebot",
+          "kontoauszug",
+          "wirtschaftsplan",
+          "sonstiges",
+          "unlesbar"
+        ],
+        "description": "Was fuer ein Dokument liegt vor. Steht bewusst an erster Stelle: sie entscheidet, ob ueberhaupt Zahlen gelesen werden. Lieber eine ehrliche Absage als erfundene Zahlen.\n\nTraegt Kosten: rechnung (Handwerker, Versorger, Dienstleister) | abschlagsrechnung (Abschlag oder Teilrechnung, auf die eine Schlussrechnung folgt) | gebuehrenbescheid (Behoerde, etwa Grundsteuer oder Abfall; Widerspruchsfrist statt Zahlungsziel, meist ohne Umsatzsteuer. NICHT ein Bescheid, aufgrund dessen keine Zahlung zu leisten ist, etwa der Grundsteuermessbescheid oder der Grundsteuerwertbescheid des Finanzamts mit dem Steuermessbetrag oder ein anderer Grundlagenbescheid: das ist informationsblatt) | versicherungsbeitrag (Versicherungsteuer, nicht Umsatzsteuer) | mahnung (Mahnung zu einer bestehenden Rechnung) | messdienstabrechnung (Abrechnungspaket ueber Heizung und Wasser, viele Betraege je Nutzer und kein einziger Endbetrag) | hausgeldabrechnung (Jahres- oder Einzelabrechnung einer Hausverwaltung an einen Wohnungseigentuemer einer WEG ueber ein abgelaufenes Jahr: der Absender ist der Verwalter, der Empfaenger der Eigentuemer, das Blatt heisst Abrechnung, Jahresabrechnung oder Einzelabrechnung, nennt Hausgeld oder eine Erhaltungs- oder Instandhaltungsruecklage und ergibt eine Nachzahlung oder ein Guthaben gegenueber den Vorauszahlungen. Eine solche Abrechnung bleibt eine hausgeldabrechnung, auch wenn sie den Wirtschaftsplan nur erwaehnt, etwa als Zufuehrung lt. Wirtschaftsplan. Spalten wie Gesamt und Ihr Anteil allein machen es NICHT dazu: NICHT der Plan fuer ein kommendes oder laufendes Jahr (das ist wirtschaftsplan), NICHT die Betriebskostenabrechnung eines Vermieters an seinen Mieter, auch wenn sie nach Miteigentumsanteilen verteilt oder ein Anschreiben vorne hat (das ist eigene_abrechnung), und NICHT das Abrechnungspaket eines Messdienstes wie Minol, Techem, ista oder Brunata (das ist messdienstabrechnung)).\n\nTraegt nie Geld: leistungsnachweis (Arbeitsbericht, Wartungs- oder Messprotokoll, Pruefbescheinigung, Laborbefund) | lieferschein (belegt die Menge, nicht die Kosten) | informationsblatt (Hinweis oder Anschreiben ohne Zahlungsaufforderung, auch das Begleitschreiben zu einer Abrechnung, wenn auf dem Blatt selbst keine Kostenaufstellung steht) | eigene_notiz (handschriftlicher Zaehlerstand, Oelbestand, Merkzettel).\n\nDarf nie eine Kostenzeile erzeugen, auch wenn Betraege darauf stehen: eigene_abrechnung (eine vom Vermieter selbst erstellte Betriebskostenabrechnung an einen Mieter, erkennbar daran, dass der Vermieter der Absender ist) | mietvertrag (der Vertrag selbst, der das Mietverhaeltnis begruendet — NICHT ein Mietantrag, eine Mieterselbstauskunft, ein Expose oder Unterlagen eines Maklers, auch wenn Miete, Wohnung und Namen daraufstehen: das ist sonstiges) | mietanpassung (ein Schreiben oder eine Vereinbarung zu einem bestehenden Mietverhaeltnis, das Miete oder Vorauszahlung ab einem Stichtag aendert: Mieterhoehung, Zustimmungsverlangen, Anpassung der Vorauszahlung; erkennbar an alt und neu, bisher und kuenftig, ab dem, Erhoehung, Zustimmung \u2014 NICHT der Vertrag, auch wenn Miete und Mieter daraufstehen, und NICHT ein Preisschreiben eines Versorgers zu Strom, Gas, Wasser oder Fernwaerme: das ist informationsblatt) | angebot (Kostenvoranschlag, sieht einer Rechnung aehnlich) | kontoauszug | wirtschaftsplan (Wirtschaftsplan oder Einzelwirtschaftsplan einer WEG-Verwaltung an einen Wohnungseigentuemer fuer ein Jahr, das zum Datum des Schreibens noch bevorsteht oder gerade laeuft: Planzahlen statt angefallener Kosten, Spalten wie Voranschlag oder Ausgaben Voranschlag, und als Ergebnis ein neues Hausgeld je Monat, Vierteljahr oder Jahr, oft mit der Zufuehrung zur Ruecklage und einer Neufestsetzung der Betraege bisher und ab dem Stichtag. Keine Nachzahlung und kein Guthaben. Sieht aus wie eine hausgeldabrechnung, mit demselben Absender, denselben Spalten Gesamt und Ihr Anteil und denselben Verteilerschluesseln; entscheidend sind Ueberschrift, Zeitraum und Ergebnis).\n\nsonstiges nur, wenn nichts davon passt. unlesbar, wenn das Blatt nicht zu entziffern ist."
+      },
+      "anmerkung": {
+        "type": ["string", "null"],
+        "description": "Steht vor den Wertfeldern, damit erst geschaut und dann eingetragen wird. Was ist auf diesem Blatt unklar oder verwechselbar, bevor du die Werte eintraegst? Etwa: der Gesamtbetrag ist ueberklebt, die Positionen addieren sich nicht auf, das Blatt ist angeschnitten, es stehen mehrere grosse Betraege nebeneinander und einer davon ist eine Vorauszahlung. Ein Satz. Leer lassen, wenn nichts unklar war."
+      },
+      "lieferant": {
+        "type": ["string", "null"],
+        "description": "Wer die Forderung stellt, so wie er auf dem Beleg steht, meist im Briefkopf oben. Nicht der Empfaenger, und nicht der Name eines genannten Sachbearbeiters. Nur der Name: keine Web-Adresse, auch wenn sie im Logo oder im Briefkopf neben dem Namen steht. Verschickt ein anderes Unternehmen, etwa ein Versorger, einen Gebuehrenbescheid im Auftrag einer Gemeinde oder Stadt (erkennbar an Woertern wie im Auftrag, namens und im Auftrag, fuer die Stadt), ist die Gemeinde der Aussteller: dann steht hier \"<Gemeinde> (über <Versorger>)\", etwa \"Stadt Musterstadt (über Stadtwerke Musterstadt)\". Nur dann. Eine Dienststelle derselben Stadt (Stadtkaemmerei, Steueramt, Kasse) ist kein solcher Fall: dann steht hier nur der Name der Stadt. Ein Vermittler, Makler oder Betreuer, der die Forderung nicht selbst stellt (\"Es betreut Sie ...\"), gehoert weder hierher noch in Klammern dazu. Sonst nur der Name des Rechnungsstellers."
+      },
+      "lieferant_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der Textausschnitt vom Beleg, aus dem der Lieferant stammt, woertlich und nicht umformuliert. Er dient dazu, den Vorschlag zu pruefen, ohne das Bild abzusuchen. Steht der Wert nicht auf dem Blatt, bleiben Wert und Fundstelle beide null."
+      },
+      "empfaenger": {
+        "type": ["string", "null"],
+        "description": "An wen der Beleg gerichtet ist, so wie es im Anschriftenfeld steht — meist der Name in der ersten Zeile des Adressblocks links oben. Nicht der Absender.\n\nDas ist die Angabe, an der sich ein eingehender Beleg von einer selbst erstellten Abrechnung unterscheiden laesst: steht dort der Vermieter, ist es eine Eingangsrechnung; steht dort ein Mieter und der Vermieter ist der Absender, ist es eine eigene ausgehende Abrechnung und traegt keine Kosten."
+      },
+      "empfaenger_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt des Anschriftenfeldes, aus dem der Empfaenger stammt. Nur die Zeile mit dem Namen, nicht der ganze Adressblock."
+      },
+      "rechnungsnummer": {
+        "type": ["string", "null"],
+        "description": "Die Nummer der Rechnung, meist oben rechts. Nicht die Kunden-, Auftrags-, Liegenschafts- oder Vertragsnummer, auch wenn diese daneben stehen. Bei einem Gebuehrenbescheid gehoert das Kassenzeichen NICHT hierher, ebenso wenig Buchungszeichen oder Aktenzeichen: diese Nummern stehen Jahr fuer Jahr gleich auf jedem Bescheid zum selben Objekt und gehoeren nach kassenzeichen. Steht auf einem Bescheid keine eigene Rechnungsnummer, bleibt das Feld null."
+      },
+      "rechnungsnummer_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Wie lieferant_fundstelle: der woertliche Ausschnitt, samt der Beschriftung davor, damit erkennbar bleibt, welche der Nummern genommen wurde."
+      },
+      "kassenzeichen": {
+        "type": ["string", "null"],
+        "description": "NUR bei der Dokumentart gebuehrenbescheid: das Kassenzeichen der Behoerde, unter dem sie die Zahlung zuordnet, oft als Buchungszeichen, Kassenzeichen oder Kassen-Nr. beschriftet und mit dem Satz, es bei jeder Zahlung anzugeben. Es bezeichnet das Objekt oder das Konto bei der Behoerde und bleibt von Jahr zu Jahr gleich. Bei JEDER anderen Dokumentart null, auch wenn eine Kunden-, Vertrags- oder Rechnungsnummer auf dem Blatt steht: die Rechnungsnummer einer Rechnung gehoert immer nach rechnungsnummer. Nicht das Aktenzeichen des Finanzamts."
+      },
+      "kassenzeichen_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Wie rechnungsnummer_fundstelle: der woertliche Ausschnitt samt Beschriftung, etwa \"Buchungszeichen: 1.234.567.890.1\". Null, wenn kassenzeichen null ist."
+      },
+      "rechnungsdatum": {
+        "type": ["string", "null"],
+        "description": "Datum der Rechnung als JJJJ-MM-TT. Nicht das Lieferdatum, nicht das Faelligkeitsdatum und nicht der Leistungszeitraum; letzterer steht an den Positionen. Nennt das Blatt nur Monat und Jahr, etwa \"im Dezember 2025\", trag den Ersten dieses Monats ein; die Fundstelle bleibt die Stelle mit Monat und Jahr. Einen Tag, der nicht dasteht, denkst du dir nicht aus."
+      },
+      "rechnungsdatum_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt in der Schreibweise des Belegs, also etwa \"Rechnungsdatum: 14.03.2025\". Wichtig, weil das Feld daneben umgerechnet ist und sich sonst nicht auf dem Blatt wiederfinden laesst."
+      },
+      "rechnungsnummern": {
+        "type": "array",
+        "description": "Jede Rechnungsnummer, die das Blatt als Nummer einer Rechnung nennt, in der Reihenfolge des Blattes und jede nur einmal, woertlich in der Schreibweise des Blattes und ohne Beschriftung. Auf einer gewoehnlichen Rechnung ist das genau eine, dieselbe wie in rechnungsnummer. Listet das Blatt mehrere Rechnungen auf, etwa eine Aufstellung von Einsaetzen mit eigener Rechnungsnummer je Zeile, steht hier jede davon; rechnungsnummer bleibt dann, wie oben beschrieben. Nicht hierher: Kunden-, Auftrags-, Vertrags-, Liegenschafts- und Kassennummern, eine Zahlungsreferenz, in der die Rechnungsnummer nur wiederkehrt, und die Nummer einer frueheren Rechnung, auf die sich das Blatt nur bezieht (ein abgezogener Abschlag, die gemahnte Rechnung, die Rechnung, die eine Gutschrift berichtigt). Leer, wenn das Blatt keine Rechnungsnummer nennt.",
+        "items": { "type": "string" }
+      },
+      "rechnungsdaten": {
+        "type": "array",
+        "description": "Jedes Rechnungsdatum, das das Blatt nennt, in der Reihenfolge des Blattes und jedes nur einmal, woertlich in der Schreibweise des Blattes und ohne Beschriftung, etwa \"19.10.25\" oder \"31. Juli 2026\". Auf einer gewoehnlichen Rechnung ist das genau eines. Listet das Blatt mehrere Rechnungen auf, etwa in einer Spalte Re.-Datum, steht hier jedes davon. Nicht hierher: Leistungs-, Liefer-, Einsatz- und Faelligkeitsdaten, und das Datum einer frueheren Rechnung, auf die sich das Blatt nur bezieht. Leer, wenn das Blatt kein Rechnungsdatum nennt.",
+        "items": { "type": "string" }
+      },
+      "leistungszeitraum_von": {
+        "type": ["string", "null"],
+        "description": "Der Leistungs- oder Abrechnungszeitraum des ganzen Dokuments als JJJJ-MM-TT, wenn er einmal im Kopf oder in der Ueberschrift fuer alle Zeilen steht, etwa \"fuer die Zeit vom 20.10.2026 bis 20.10.2027\", \"Abrechnungszeitraum 01.01.-31.12.25\" oder \"Jahresbescheid fuer 2025\". Steht nur ein Jahr da, ist von der 01.01. und bis der 31.12. dieses Jahres. Ein einzelner Leistungstag fuer die ganze Rechnung ist ein Zeitraum mit von gleich bis. Nicht das Rechnungsdatum, nicht ein Faelligkeitsdatum und nicht der Zeitraum einer einzelnen Zeile. Null, wenn keiner fuer das ganze Dokument dasteht."
+      },
+      "leistungszeitraum_bis": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT, das Ende des Zeitraums aus leistungszeitraum_von."
+      },
+      "leistungszeitraum_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt in der Schreibweise des Blattes, in dem der Zeitraum des ganzen Dokuments steht, samt Beschriftung, etwa \"Jahresbescheid fuer 2025\" oder \"fuer den Zeitraum vom 01.01.2025 bis 31.12.2025\". Null, wenn leistungszeitraum_von null ist."
+      },
+      "ueberschrift": {
+        "type": ["string", "null"],
+        "description": "Die gekennzeichnete Ueberschrift des Blattes ueber den Zeilen, woertlich, etwa \"Rechnung über geleistete Schornsteinfegerarbeiten 2026\" oder \"Grundsteuerbescheid 2026\". Fett oder groesser abgesetzt, und sie sagt, was fuer ein Blatt es ist. Nicht der Betreff und nicht der Satz zur Leistung darunter: die gehoeren nach betreff. Nicht der Name des Lieferanten, nicht sein Briefkopf und nicht das blosse Wort Rechnung: steht nur \"RECHNUNG\" da, bleibt das Feld null. Auch nicht die Anschrift des Objekts allein. Null, wenn keine dasteht."
+      },
+      "ueberschrift_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt, in dem die Ueberschrift steht. Null, wenn ueberschrift null ist."
+      },
+      "betreff": {
+        "type": ["string", "null"],
+        "description": "Der Betreff der Rechnung und der Satz zur Leistung, der unter Ueberschrift oder Betreff steht, woertlich und zusammen, etwa \"Wartung der Heizungsanlage laut Wartungsvertrag\" oder \"Durchlauferhitzer gereinigt, gemessen und eingestellt.\". Oft hinter Betreff:, Betr.:, Leistung: oder Bauvorhaben: oder als erster Satz ueber den Zeilen. Getrennt vom Gewerk im Briefkopf: was der Betrieb ueberhaupt macht, gehoert nach gewerk_briefkopf, was diese Rechnung abrechnet, hierher. Nicht die Ueberschrift selbst, nicht die Anschrift, nicht die Kundennummer. Null, wenn keiner dasteht."
+      },
+      "betreff_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt, in dem der Betreff steht. Null, wenn betreff null ist."
+      },
+      "gewerk_briefkopf": {
+        "type": ["string", "null"],
+        "description": "Was der Briefkopf als Gewerk oder Leistung des Lieferanten nennt, getrennt von seinem Namen, woertlich, etwa \"Rohrreinigung\" unter dem Firmennamen oder eine Liste wie \"Rohr- und Kanal-Inspektion, Rohrreinigung\". Nicht der Firmenname selbst, auch wenn er ein Gewerk enthaelt, und nicht der Betreff dieser Rechnung: der gehoert nach betreff. Null, wenn der Briefkopf keines nennt."
+      },
+      "gewerk_briefkopf_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt des Briefkopfs, in dem das Gewerk steht. Null, wenn gewerk_briefkopf null ist."
+      },
+      "wohnung": {
+        "type": ["string", "null"],
+        "description": "Fuer welche Wohnung oder welchen Mieter die ganze Rechnung gilt, wenn das Blatt es einmal im Kopf oder Betreff nennt, so wie gedruckt: Lage, Name des Mieters, Nutzeinheit, etwa \"Duscharmatur in Wohnung Frau Beispiel\" oder \"Fam: Muster, Musterstr. 17\". Nicht der Empfaenger der Rechnung und nicht die Anschrift des Hauses allein. Nennt das Blatt die Wohnung je Zeile oder je Abschnitt, steht sie an den Zeilen in wohnung und hier null. Null, wenn keine dasteht."
+      },
+      "wohnung_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt, in dem die Wohnung steht. Null, wenn wohnung null ist."
+      },
+      "positionen": {
+        "type": "array",
+        "description": "Die abrechenbaren Zeilen, in der Reihenfolge des Blattes. Eine Stadtwerkerechnung enthaelt Wasser, Entwaesserung und Grundgebuehr; die kommen als drei Positionen und nicht als eine. Zwischensummen, Uebertraege und Abschnittsueberschriften sind keine Positionen: die Ueberschrift steht an jeder ihrer Zeilen in abschnitt, die Zwischensumme in zwischensummen. Sind auf dem Beleg keine Einzelzeilen ausgewiesen, steht hier genau eine Position ueber den Gesamtbetrag. Bei einer Hausgeldabrechnung ist der Betrag einer Zeile immer der aus der Spalte Ihr Anteil; Vorschuesse, Hausgeld, Erhaltungsruecklage und eine Anlage zu haushaltsnahen Dienstleistungen sind keine Positionen. Ein Rabatt oder Nachlass auf eine Zeile oder auf die Zeilen darueber ist eine eigene Position, an der Stelle des Blattes, mit ist_nachlass true. Skonto ist kein Rabatt: er ist bedingt und gehoert nach skonto_betrag. Ein Satz des Monteurs ohne eigenen Betrag (\"Das Brennermischrohr war verschmutzt\") ist keine Position; steht er dennoch hier, bekommt er keinen Betrag, auch nicht den der Zeile darunter, und zeilenart hinweis. Eine Zahlung, ein Abschlag oder der Nettobetrag einer Steuertabelle ist keine Position.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bezeichnung", "betrag", "ust_satz", "leistungszeitraum_von", "leistungszeitraum_bis", "fundstelle", "gesamtbetrag", "gesamtmenge", "eigene_menge", "abschnitt", "abschnitt_fundstelle", "abschnitt_umlegbar", "lohnkosten", "ist_nachlass", "nachlass_satz", "wohnung", "wohnung_fundstelle", "zeilenart"],
+          "properties": {
+            "bezeichnung": {
+              "type": ["string", "null"],
+              "description": "Der Text der Zeile, woertlich vom Beleg. Nicht gedeutet, nicht auf einen Katalogbegriff uebersetzt: die Zuordnung auf eine Kostenart ist nach ADR 0015 ein eigener Schritt mit Bestaetigung. Steht an der Zeile keine Bezeichnung, etwa in einer Tabelle nur mit Nummer, Datum und Betrag, bleibt das Feld null. Keine Bezeichnung bilden, auch nicht aus Lieferant, Datum oder Spaltenkopf."
+            },
+            "betrag": {
+              "type": ["string", "null"],
+              "description": "Der Betrag dieser Zeile als Zeichenkette, genau in der Schreibweise des Belegs, etwa \"1.234,56\". Ausdruecklich keine Zahl: eine Fliesskommazahl ist der eine Weg, auf dem ein Geldbetrag an AGENTS.md Regel 1 vorbeikaeme. Die Umrechnung in ganze Cent macht euroZuCent, nicht das Modell. Bei einem Rabatt oder Nachlass der Betrag, der dasteht, mit einem Minus davor, etwa \"-1,05\". Steht beim Rabatt nur ein Prozentsatz und kein Betrag, bleibt das Feld null: den Betrag bildet das System aus nachlass_satz, nicht das Modell. Ein Betrag gehoert zu der Zeile, in deren Preisspalte er steht. Hat eine Zeile keinen eigenen Preis, etwa eine Reparatur ohne Betrag ueber einer Zeile mit Einzel- und Gesamtpreis, bleibt das Feld null: nie den Betrag der Zeile darueber oder darunter uebernehmen."
+            },
+            "ust_satz": {
+              "type": ["string", "null"],
+              "description": "Umsatzsteuersatz dieser Zeile in Prozent als Zeichenkette, etwa \"19\" oder \"7\". Nur ausfuellen, wenn der Satz an der Zeile selbst steht, etwa ueber ein Kennzeichen mit Fussnote. Sonst null."
+            },
+            "leistungszeitraum_von": {
+              "type": ["string", "null"],
+              "description": "JJJJ-MM-TT. Steuert nach docs/schema-README.md die zeitliche Abgrenzung und entscheidet, in welche Abrechnung die Zeile faellt. Nicht aus dem Rechnungsdatum ableiten: steht kein Zeitraum auf dem Beleg, bleibt das Feld null und der Nutzer traegt ihn nach. Ein einzelner Tag ist ein Zeitraum: steht \"Leistung erbracht am\", \"Leistungsdatum\", \"Lieferdatum\" oder ein einzelner Einsatztag auf dem Blatt, sind von und bis dieses Datum. Steht der Zeitraum oder das Leistungsdatum einmal fuer die ganze Rechnung im Kopf, gilt es fuer jede Position, die keinen eigenen nennt. Steht nur ein Jahr da, etwa \"Fuer Jahr 2025\", ist von der 01.01. und bis der 31.12. dieses Jahres."
+            },
+            "leistungszeitraum_bis": {
+              "type": ["string", "null"],
+              "description": "JJJJ-MM-TT, wie oben."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der Textausschnitt vom Beleg, aus dem diese Zeile stammt, woertlich und nicht umformuliert. Damit der Nutzer den Vorschlag pruefen kann, ohne das Bild abzusuchen."
+            },
+            "gesamtbetrag": {
+              "type": ["string", "null"],
+              "description": "Nur wenn die Zeile zwei Betraege nebeneinander fuehrt, einen fuer das ganze Haus oder die ganze Gemeinschaft (Spalte Gesamt) und einen als Anteil des Empfaengers (Spalte Ihr Anteil), wie in der Abrechnung eines WEG-Verwalters: hier der Betrag der Spalte Gesamt, als Zeichenkette in der Schreibweise des Belegs. In betrag steht dann der Anteil. Bei jeder anderen Rechnung null, auch wenn Menge, Einzelpreis und Gesamtpreis dastehen."
+            },
+            "gesamtmenge": {
+              "type": ["string", "null"],
+              "description": "Nur in derselben Lage wie gesamtbetrag: die Abrechnungsmenge Gesamt dieser Zeile, etwa \"1.000,0000\" Miteigentumsanteile oder \"6,0000\" Einheiten, als Zeichenkette ohne Einheit. Nicht ausrechnen und nicht aus einer anderen Zeile uebernehmen; steht an der Zeile keine Menge, null."
+            },
+            "eigene_menge": {
+              "type": ["string", "null"],
+              "description": "Wie gesamtmenge: die Abrechnungsmenge Ihr Anteil dieser Zeile, etwa \"207,0000\". Steht an der Zeile keine, null."
+            },
+            "abschnitt": {
+              "type": ["string", "null"],
+              "description": "Teilt das Blatt seine Zeilen in Abschnitte mit eigener Ueberschrift, etwa \"1) Betriebskosten (auf Mieter umlegbar nach II. BV)\" und \"2) Sonstige Kosten\": die Ueberschrift des Abschnitts, unter dem diese Zeile steht, woertlich und vollstaendig, samt Nummer und Klammer. Alle Zeilen eines Abschnitts tragen denselben Wortlaut. Nicht gedeutet, nicht gekuerzt. Null, wenn das Blatt keine Abschnitte hat oder die Zeile unter keiner Ueberschrift steht. Eine Spaltenueberschrift wie Bezeichnung oder Betrag ist kein Abschnitt."
+            },
+            "abschnitt_fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der woertliche Ausschnitt vom Beleg, in dem die Ueberschrift aus abschnitt steht. Null, wenn abschnitt null ist."
+            },
+            "abschnitt_umlegbar": {
+              "type": ["boolean", "null"],
+              "description": "Nur ablesen, nicht beurteilen: was die Ueberschrift aus abschnitt selbst sagt. true, wenn sie den Abschnitt ausdruecklich als umlegbar, umlagefaehig oder auf den Mieter umzulegen bezeichnet. false, wenn sie ihn ausdruecklich als nicht umlegbar oder nicht umlagefaehig bezeichnet. null, wenn die Ueberschrift nichts dazu sagt, etwa \"Sonstige Kosten\", \"Instandhaltung\" oder \"Verwaltung\", und immer, wenn abschnitt null ist. Ob die Kosten tatsaechlich umlagefaehig sind, entscheidest du nicht; das Wort Betriebskosten allein ist keine Aussage."
+            },
+            "lohnkosten": {
+              "type": ["string", "null"],
+              "description": "Die Lohnkosten (Arbeitskosten) dieser Zeile, wenn das Blatt sie an der Zeile selbst nennt, als Zeichenkette. Ausloesende Woerter: Lohnkosten, Lohnanteil, Arbeitskosten, Arbeitslohn, Anteil nach § 35a EStG. Nur einen Betrag, der dasteht; nie schaetzen und nie aus Stunden mal Satz ausrechnen. Monteurstunden oder Arbeitszeit allein sind keine Lohnkosten, wenn das Blatt keine nennt. Ist die ganze Zeile Arbeit und steht das ausdruecklich da (etwa \"Alle Posten sind Dienstleistungen nach § 35a EStG\"), dann den Betrag der Zeile. Steht nichts, null."
+            },
+            "ist_nachlass": {
+              "type": ["boolean", "null"],
+              "description": "true, wenn diese Zeile ein Rabatt, Nachlass oder Abzug auf eine Zeile oder die Zeilen darueber ist. Ausloesende Woerter: Rabatt, Nachlass, Preisnachlass, abzueglich ... %, Treuerabatt, Mengenrabatt. Nicht: Skonto, ein Abschlag oder eine Anzahlung (die gehoeren nach bereits_gezahlt), eine Gutschrift fuer eine eigene Leistung, und nicht eine Spalte Rabatt mit einem Prozentsatz neben dem Betrag einer gewoehnlichen Zeile: dann ist der Betrag dort schon der nach Rabatt, und die Zeile ist kein Nachlass. Sonst false."
+            },
+            "nachlass_satz": {
+              "type": ["string", "null"],
+              "description": "Nur an einer Zeile mit ist_nachlass true: der Prozentsatz, wenn das Blatt ihn nennt, als Zeichenkette ohne Prozentzeichen, etwa \"5\" oder \"2,5\". Nur abschreiben, nicht ausrechnen. Sonst null."
+            },
+            "wohnung": {
+              "type": ["string", "null"],
+              "description": "Fuer welche Wohnung oder welchen Mieter diese Zeile gilt, wenn das Blatt es an der Zeile oder als Abschnitt ueber ihr nennt, so wie gedruckt, etwa \"Beispiel (Erdgeschoss)\" oder \"Nutzeinheit 000003, 2. Obergeschoss\". Nennt das Blatt sie nur einmal im Kopf, steht sie im Feld wohnung des Belegs und hier null. Null, wenn keine dasteht."
+            },
+            "wohnung_fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der woertliche Ausschnitt, in dem die Wohnung dieser Zeile steht. Null, wenn wohnung null ist."
+            },
+            "zeilenart": {
+              "type": "string",
+              "enum": ["leistung", "material", "hinweis", "kulanz", "zahlung", "steuer"],
+              "description": "Was fuer eine Zeile das ist, nur abgelesen. leistung: Arbeit, Fahrt, Pauschale, Gebuehr, Beitrag, das Uebliche. material: ein Ersatzteil, Geraet oder Material, erkennbar an Artikel- oder Herstellernummer, Stueckzahl mit Einzelpreis oder einem Abschnitt Material oder Ersatzteile. hinweis: ein Satz ohne eigenen Betrag. kulanz: eine Leistung auf Kulanz oder ohne Berechnung. zahlung: eine Zahlung, ein Abschlag, eine Umbuchung. steuer: eine Zeile der Steuertabelle, etwa der Nettobetrag. Im Zweifel leistung."
+            }
+          }
+        }
+      },
+      "zwischensummen": {
+        "type": "array",
+        "description": "Die Zwischensummen des Blattes, in seiner Reihenfolge: jede Summenzeile, die einen Abschnitt oder mehrere Abschnitte zusammenzaehlt, bevor der Rechnungsbetrag kommt. Bei einer Hausgeldabrechnung der Betrag aus der Spalte Ihr Anteil. Nicht ausrechnen: nur Summen, die auf dem Blatt stehen. Der Rechnungsbetrag selbst gehoert nach bruttobetrag und nicht hierher, auch wenn er Summe heisst. Leer, wenn das Blatt keine Zwischensumme ausweist.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bezeichnung", "betrag", "fundstelle", "abschnitt"],
+          "properties": {
+            "bezeichnung": {
+              "type": ["string", "null"],
+              "description": "Die Beschriftung der Summenzeile, woertlich, etwa \"Summe Betriebskosten\". Null, wenn die Zeile keine traegt."
+            },
+            "betrag": {
+              "type": ["string", "null"],
+              "description": "Der Betrag der Summenzeile als Zeichenkette in der Schreibweise des Belegs, etwa \"4.374,79\". Keine Zahl, aus demselben Grund wie bei den Positionen."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der woertliche Ausschnitt vom Beleg samt Beschriftung, aus dem die Zwischensumme stammt."
+            },
+            "abschnitt": {
+              "type": ["string", "null"],
+              "description": "Schliesst die Summe genau einen Abschnitt ab: dessen Ueberschrift, woertlich so, wie sie an seinen Zeilen in abschnitt steht. Null, wenn sie mehrere Abschnitte oder das ganze Blatt zusammenzaehlt."
+            }
+          }
+        }
+      },
+      "nettobetrag": {
+        "type": ["string", "null"],
+        "description": "Die Summe ohne Umsatzsteuer, meist im Summenblock unten rechts, oft als \"Nettobetrag\", \"Zwischensumme\" oder \"Summe netto\". Als Zeichenkette in der Schreibweise des Belegs. Nur, wenn sie so auf dem Blatt steht: nicht aus Brutto und Steuersatz ausrechnen. Steht keine da, null."
+      },
+      "nettobetrag_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt samt Beschriftung, damit erkennbar bleibt, welche Zeile des Summenblocks genommen wurde."
+      },
+      "steueraufteilung": {
+        "type": "array",
+        "description": "Die Steuer je Satz, so wie das Blatt sie ausweist, eine Zeile je Satz. Eine Rechnung mit 19 % auf Arbeit und 7 % auf Material hat hier zwei Eintraege, nicht einen; weist sie nur einen Satz aus, steht hier ein Eintrag. Leer, wenn das Blatt keine Steuer nennt: dann keinen Satz annehmen und nichts ausrechnen, auch nicht bei der Rechnung eines Unternehmens. Leer auch, wenn die Rechnung ausdruecklich keine Steuer ausweist, etwa bei Grundsteuer oder Abfallgebuehren.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["satz", "art", "bemessungsgrundlage", "steuerbetrag"],
+          "properties": {
+            "satz": {
+              "type": ["string", "null"],
+              "description": "Der Satz in Prozent als Zeichenkette, etwa \"19\", \"7\" oder \"0\"."
+            },
+            "art": {
+              "type": "string",
+              "enum": ["umsatzsteuer", "versicherungsteuer", "steuerfrei", "reverse_charge", "unbekannt"],
+              "description": "Welche Steuer. versicherungsteuer ist keine Umsatzsteuer und darf nicht gegen den Umsatzsteuersatz geprueft werden. steuerfrei bei Grundsteuer, Abfall und Schmutzwasser: dort steht ein Betrag ohne Steuer, und das ist richtig und kein Lesefehler. reverse_charge bei Uebergang der Steuerschuld nach § 13b UStG."
+            },
+            "bemessungsgrundlage": {
+              "type": ["string", "null"],
+              "description": "Der Nettobetrag, auf den dieser Satz angewendet wird, als Zeichenkette. Nur, wenn er auf dem Blatt steht, nie ausgerechnet; sonst null."
+            },
+            "steuerbetrag": {
+              "type": ["string", "null"],
+              "description": "Der Steuerbetrag zu diesem Satz, als Zeichenkette. Nur, wenn er auf dem Blatt steht, nie ausgerechnet; sonst null."
+            }
+          }
+        }
+      },
+      "bruttobetrag": {
+        "type": ["string", "null"],
+        "description": "Der Rechnungsbetrag einschliesslich Steuer, also was die Rechnung als ihre Summe ausweist, VOR Abzug von Abschlaegen, Anzahlungen und Skonto. Als Zeichenkette in der Schreibweise des Belegs.\n\nDas ist ausdruecklich nicht zwingend der zu zahlende Betrag. Auf einer Rechnung ueber 46.779,35 mit zwei Abschlaegen stehen 7.091,91 als Restbetrag daneben; hierher gehoeren die 46.779,35. Die Abzuege gehoeren einzeln in bereits_gezahlt, der Restbetrag, der dasteht, in zahlbetrag."
+      },
+      "bruttobetrag_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt samt Beschriftung, etwa \"Rechnungsbetrag brutto 1.523,15\". Bei mehreren grossen Betraegen nebeneinander ist das die Stelle, an der sich spaeter nachsehen laesst, welcher genommen wurde."
+      },
+      "bereits_gezahlt": {
+        "type": "array",
+        "description": "Was auf diese Rechnung schon gezahlt ist und deshalb abgezogen wird: Abschlaege, Anzahlungen, Teilzahlungen, geleistete Vorauszahlungen, je Betrag, der auf dem Blatt steht, ein Eintrag, in der Reihenfolge des Blattes. Ausloesende Woerter auf dem Blatt: Abschlag, Anzahlung, bereits gezahlt, Teilzahlung, abzueglich, geleistete Zahlungen. Nennt das Blatt zwei Abschlaege einzeln, stehen hier zwei Eintraege; nicht selbst addieren, die Summe bildet das System. Steht nur eine Summe der Abschlaege da, ist sie ein Eintrag. Steht dieselbe Zahlung einzeln und dazu als Summe da, nur die einzelnen. Leer, wenn nichts abgezogen wird.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bezeichnung", "betrag", "fundstelle"],
+          "properties": {
+            "bezeichnung": {
+              "type": ["string", "null"],
+              "description": "Die Beschriftung des Abzugs, woertlich, etwa \"Abschlag vom 15.03.2025\". Null, wenn keine dasteht."
+            },
+            "betrag": {
+              "type": ["string", "null"],
+              "description": "Der abgezogene Betrag als Zeichenkette in der Schreibweise des Belegs, ohne Vorzeichen."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der woertliche Ausschnitt vom Beleg samt Beschriftung, aus dem dieser Abzug stammt."
+            }
+          }
+        }
+      },
+      "zahlbetrag": {
+        "type": ["string", "null"],
+        "description": "Was tatsaechlich noch zu ueberweisen ist, nur wenn das Blatt diesen Betrag eigens ausweist, als Zeichenkette in der Schreibweise des Belegs. Steht auf dem Blatt oft als \"Restbetrag\", \"noch zu zahlen\", \"Zahlbetrag\" oder \"offener Betrag\". Steht kein eigener zu zahlender Betrag da, bleibt das Feld null, auch wenn nichts abgezogen wird: dann nicht den Rechnungsbetrag hier wiederholen und nicht aus bruttobetrag und bereits_gezahlt ausrechnen. Den fehlenden Zahlbetrag bildet das System.\n\nAusdruecklich NICHT der Betrag nach Skonto. Skonto ist bedingt — er gilt nur bei Zahlung innerhalb einer Frist — und gehoert nach skonto_betrag. Steht auf dem Blatt nur ein Betrag nach Skontoabzug und sonst keiner, bleibt zahlbetrag null."
+      },
+      "zahlbetrag_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt samt Beschriftung. Wichtig, weil Zahlbetrag und Rechnungsbetrag die beiden Zahlen sind, die am haeufigsten verwechselt werden."
+      },
+      "skonto_betrag": {
+        "type": ["string", "null"],
+        "description": "Der ermaessigte Betrag bei Zahlung innerhalb der Skontofrist, falls einer ausgewiesen ist. Als Zeichenkette.\n\nAusloesende Woerter auf dem Blatt: Skonto, abzueglich Skonto, bei Zahlung bis, nach Skontoabzug. Er ist bedingt und deshalb weder bruttobetrag noch zahlbetrag. Beispiel: auf einer Rechnung ueber 1.523,15 steht \"1.477,46 nach Skontoabzug\" — dann gehoeren die 1.477,46 hierher, die 1.523,15 nach bruttobetrag, und zahlbetrag bleibt null, weil kein eigener zu zahlender Betrag dasteht."
+      },
+      "lohnkosten_gesamt": {
+        "type": ["string", "null"],
+        "description": "Die Lohnkosten der ganzen Rechnung, wenn das Blatt sie als einen Betrag nennt, als Zeichenkette. Ausloesende Woerter: \"Im Rechnungsbetrag sind folgende Lohnkosten enthalten\", \"enthaltene Lohnkosten\", \"Lohnanteil\", \"Arbeitskosten gesamt\", \"Anteil nach § 35a EStG\". Nur einen Betrag, der dasteht; nie schaetzen und nie aus den Zeilen zusammenzaehlen. Nennt das Blatt die Lohnkosten nur je Zeile, gehoeren sie dorthin (positionen[].lohnkosten) und hier steht null. Steht nichts, null."
+      },
+      "gezahlt_betrag": {
+        "type": ["string", "null"],
+        "description": "Ein Vermerk, dass die Rechnung bezahlt ist, und der Betrag dazu, wenn einer dasteht, auch handschriftlich: etwa \"überwiesen 27.07.26\" mit \"371,74\" neben der Summe, oder ein Stempel Bezahlt mit Betrag. Als Zeichenkette in der Schreibweise des Vermerks. Nur einen Betrag, der dasteht; nicht aus Skonto ausrechnen. Ein gedruckter Betrag nach Skonto ohne Vermerk der Zahlung gehoert nach skonto_betrag und nicht hierher. Null, wenn kein Betrag beim Vermerk steht."
+      },
+      "gezahlt_datum": {
+        "type": ["string", "null"],
+        "description": "Das Datum des Zahlvermerks als JJJJ-MM-TT, auch handschriftlich. Null, wenn keines dasteht."
+      },
+      "gezahlt_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt des Vermerks, etwa \"überwiesen 27.07.26\". Null, wenn kein Vermerk dasteht."
+      },
+      "lohnkosten_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt vom Beleg, in dem lohnkosten_gesamt steht. Null, wenn lohnkosten_gesamt null ist."
+      }
+    }
+  }
+}

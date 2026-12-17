@@ -1,0 +1,21 @@
+# Erzeugte Dateien und grosse Datentabellen.
+#
+# `linguist-generated` sagt GitHub: im Vergleich zuklappen und nicht in die
+# Sprachstatistik zaehlen. Der Inhalt bleibt normal versioniert und wird
+# normal zusammengefuehrt — es geht allein darum, dass eine Einreichung
+# lesbar bleibt.
+#
+# Anlass: PR #30 stand mit +9214 Zeilen da, davon 9016 die Postleitzahl-
+# Tabelle. Zu pruefen waren 198 Zeilen, versteckt hinter 9016.
+
+app/plz-orte.json               linguist-generated=true
+package-lock.json               linguist-generated=true
+
+# KARTE.md entsteht aus scripts/karte.mjs. Sie steht hier aus demselben
+# Grund: sie blaeht jede Einreichung mit einer neuen Entscheidung auf, und
+# gelesen wird sie ohnehin nie im Vergleich, sondern im Ganzen.
+docs/entscheidungen/KARTE.md    linguist-generated=true
+
+# Zeilenenden einheitlich, damit ein Wechsel des Rechners keinen Vergleich
+# erzeugt, in dem jede Zeile geaendert aussieht.
+* text=auto eol=lf

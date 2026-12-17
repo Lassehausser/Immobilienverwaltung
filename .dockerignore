@@ -1,0 +1,12 @@
+# Was nicht ins Abbild fuer Fly gehoert (Dockerfile, ADR 0439).
+# Vor allem: keine Schluessel und keine Daten vom eigenen Rechner.
+.env
+.env.*
+!.env.example
+.git
+node_modules
+.next
+supabase/.temp
+supabase/.branches
+.claude
+*.log

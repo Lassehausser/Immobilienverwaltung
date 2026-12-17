@@ -1,0 +1,168 @@
+{
+  "app/(anwendung)/abrechnungen/[id]/(lauf)/kosten/page.tsx": {
+    "bitte": 3
+  },
+  "app/(anwendung)/abrechnungen/[id]/(lauf)/pruefen/page.tsx": {
+    "beleg": 1
+  },
+  "app/(anwendung)/einstellungen/page.tsx": {
+    "konto": 1
+  },
+  "app/(anwendung)/einstellungen/zahlungskonto/page.tsx": {
+    "konto": 3
+  },
+  "app/(anwendung)/objekte/[id]/page.tsx": {
+    "beleg": 2,
+    "konto": 2
+  },
+  "app/(anwendung)/objekte/[id]/umlagepraxis/page.tsx": {
+    "beleg": 1
+  },
+  "app/(anwendung)/objekte/page.tsx": {
+    "beleg": 1
+  },
+  "app/anbindung/http.ts": {
+    "beleg": 2
+  },
+  "app/anbindung/typen.ts": {
+    "mieterhoehung": 1,
+    "beleg": 1
+  },
+  "app/anmeldung/page.tsx": {
+    "konto": 1
+  },
+  "app/einrichtung/konto/page.tsx": {
+    "konto": 2
+  },
+  "app/einrichtung/objekt/page.tsx": {
+    "bitte": 3
+  },
+  "app/einrichtung/upload/abrechnung/pruefen/page.tsx": {
+    "bitte": 1
+  },
+  "app/einrichtung/upload/mietvertraege/page.tsx": {
+    "mieterhoehung": 1,
+    "beleg": 2
+  },
+  "app/einrichtung/upload/mietvertraege/pruefen/ordnung.ts": {
+    "mieterhoehung": 1
+  },
+  "app/einrichtung/upload/objekte/page.tsx": {
+    "bitte": 1
+  },
+  "app/erfassung.tsx": {
+    "bitte": 1,
+    "ungueltig": 1,
+    "beleg": 1
+  },
+  "app/texte/offene-punkte.ts": {
+    "bitte": 2
+  },
+  "app/texte/proben.ts": {
+    "bitte": 2
+  },
+  "app/texte/serverhindernisse.ts": {
+    "beleg": 2,
+    "loeschen": 1
+  },
+  "components/abrechnung-an-mieter.tsx": {
+    "bitte": 1,
+    "nochmal": 1,
+    "konto": 2
+  },
+  "components/abrechnungspruefung.tsx": {
+    "bitte": 13
+  },
+  "components/aenderungskarte.tsx": {
+    "bitte": 2
+  },
+  "components/anpassungspruefung.tsx": {
+    "bitte": 1
+  },
+  "components/betragsaenderung.tsx": {
+    "bitte": 2
+  },
+  "components/blatteckdaten.tsx": {
+    "bitte": 6
+  },
+  "components/finanzkacheln.tsx": {
+    "konto": 1
+  },
+  "components/lueckenkarten.tsx": {
+    "bitte": 7
+  },
+  "components/mieter-ausgezogen.tsx": {
+    "bitte": 1
+  },
+  "components/mietverhaeltnisse-erfassung.tsx": {
+    "bitte": 3,
+    "mieterhoehung": 2
+  },
+  "components/objekt-aus-unterlagen.tsx": {
+    "beleg": 4
+  },
+  "components/objektformular.tsx": {
+    "bitte": 2
+  },
+  "components/pruefbildschirm.tsx": {
+    "bitte": 13,
+    "mieterhoehung": 1
+  },
+  "components/rechnungsmaske.tsx": {
+    "beleg": 2
+  },
+  "components/sitzungsdialog.tsx": {
+    "bitte": 1
+  },
+  "components/start-uebersicht.tsx": {
+    "mieterhoehung": 2
+  },
+  "components/tour/schritte.ts": {
+    "beleg": 3,
+    "konto": 2
+  },
+  "components/umlagepraxis.tsx": {
+    "bitte": 3
+  },
+  "components/upload.tsx": {
+    "bitte": 1,
+    "beleg": 3
+  },
+  "components/vertragsanpassungen.tsx": {
+    "bitte": 3,
+    "mieterhoehung": 2
+  },
+  "components/vertragsmieter.tsx": {
+    "bitte": 1
+  },
+  "components/vorauszahlungsaenderung.tsx": {
+    "bitte": 1
+  },
+  "components/zahlungskonto.tsx": {
+    "konto": 5
+  },
+  "lib/abrechnung/abrechnung.ts": {
+    "datumsformat": 1
+  },
+  "lib/abrechnung/geld.ts": {
+    "cent": 1
+  },
+  "lib/abrechnung/zeit.ts": {
+    "datumsformat": 1
+  },
+  "lib/ausgang/betriebskostenabrechnung.ts": {
+    "bitte": 1,
+    "konto": 1,
+    "cent": 1,
+    "datumsformat": 1
+  },
+  "lib/finanzen/kennzahlen.ts": {
+    "datumsformat": 1
+  },
+  "lib/meldungen.ts": {
+    "nochmal": 1
+  },
+  "lib/server/abrechnung.ts": {
+    "cent": 1
+  }
+}

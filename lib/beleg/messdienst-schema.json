@@ -1,0 +1,276 @@
+{
+  "$comment": "Zweites Ausgabeschema, nur fuer das Abrechnungspaket eines Messdienstes. Begruendung in ADR 0056: dieses Dokument traegt keinen Endbetrag, sondern Betraege je Nutzer, und passt deshalb in kein Rechnungsschema. Nach docs/fachwissen/belegarten.md stehen darauf 52 Prozent der umlagefaehigen Jahreskosten. Das Ziel im Datenmodell ist kostenposition_einheit mit dem Umlageschluessel externe_abrechnung (ADR 0020): der Messdienst hat bereits verteilt, die HeizkostenV wird nicht selbst gerechnet.\n\nSeit ADR 0324 (ersetzt ADR 0040) werden die Namen der Nutzer gelesen: in nutzer die Personen, an die ein Einzelblatt geht, und in nutzer_name je Zeile der Name, der dort steht. Sie dienen allein dazu, die Wohnung zu finden, wenn die Bezeichnung nicht reicht, und werden nur in der Lesung abgelegt, nie an einer Kostenzeile. Die Bezeichnung der Einheit nimmt weiter keinen Namen auf.",
+  "name": "messdienstabrechnung",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "dokumentart",
+      "anmerkung",
+      "lieferant",
+      "lieferant_fundstelle",
+      "rechnungsdatum",
+      "rechnungsdatum_fundstelle",
+      "rechnungsnummer",
+      "rechnungsnummer_fundstelle",
+      "liegenschaft",
+      "nutzer",
+      "abrechnung_eines_nutzers",
+      "abrechnungszeitraum_von",
+      "abrechnungszeitraum_bis",
+      "gesamtkosten",
+      "gesamtkosten_posten",
+      "verteilerschluessel",
+      "einheitsbetraege",
+      "lohnkosten_35a",
+      "zaehler",
+      "co2_menge_kg",
+      "co2_kostenanteil_vermieter",
+      "co2_kostenanteil_mieter",
+      "co2_kostenanteil_vermieter_liegenschaft",
+      "brennstoff_art",
+      "brennstoff_menge"
+    ],
+    "properties": {
+      "dokumentart": {
+        "type": "string",
+        "enum": ["messdienstabrechnung", "nicht_messdienstabrechnung", "unlesbar"],
+        "description": "Steht an erster Stelle. Ist das Blatt keine Messdienstabrechnung, hier nicht_messdienstabrechnung eintragen und alle uebrigen Felder null oder leer lassen. Eine Messdienstabrechnung ist daran zu erkennen, dass ein Dienstleister die Kosten einer Liegenschaft bereits auf einzelne Wohnungen verteilt hat, meist fuer Heizung, Warmwasser und Kaltwasser, mit Zaehlerstaenden und Verteilerschluesseln."
+      },
+      "anmerkung": {
+        "type": ["string", "null"],
+        "description": "Steht vor den Werten, damit erst geschaut und dann eingetragen wird. Was ist auf diesem Paket unklar? Etwa: es sind mehrere Seiten und eine fehlt, die Summen gehen nicht auf, eine Einheit taucht zweimal auf, die Tabelle ist angeschnitten. Ein Satz. Leer lassen, wenn nichts unklar war."
+      },
+      "lieferant": {
+        "type": ["string", "null"],
+        "description": "Der Messdienst, also wer die Abrechnung erstellt hat. Nicht der Vermieter und nicht der Energieversorger."
+      },
+      "lieferant_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Textausschnitt, aus dem der Name stammt."
+      },
+      "rechnungsdatum": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT. Das Datum, an dem die Abrechnung erstellt oder ausgestellt ist, meist im Kopf: \"erstellt am\", \"Datum\", \"Rechnungsdatum\". Nicht der Abrechnungszeitraum, nicht ein Ablesedatum und nicht eine Frist. Einen Tag, der nicht dasteht, denkst du dir nicht aus. Null, wenn kein solches Datum dasteht. Seit ADR 0447."
+      },
+      "rechnungsdatum_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt in der Schreibweise des Blattes, samt Beschriftung, also etwa \"erstellt am 14.09.2026\"."
+      },
+      "rechnungsnummer": {
+        "type": ["string", "null"],
+        "description": "Nur eine Nummer, die ausdruecklich als Rechnungsnummer beschriftet ist (\"Rechnungsnummer\", \"Rechnungs-Nr.\"). Liegenschafts-, Nutzer-, Kunden-, Abrechnungs- und Geraetenummern gehoeren nicht hierher. Eine Messdienstabrechnung traegt meist keine Rechnungsnummer; dann null, und das ist kein Mangel. Seit ADR 0447."
+      },
+      "rechnungsnummer_fundstelle": {
+        "type": ["string", "null"],
+        "description": "Der woertliche Ausschnitt samt der Beschriftung davor."
+      },
+      "liegenschaft": {
+        "type": ["string", "null"],
+        "description": "Die Anschrift des Objekts oder die Bezeichnung der Verbrauchsstelle, so wie sie auf dem Blatt steht. Nicht die Anschrift des Messdienstes."
+      },
+      "nutzer": {
+        "type": "array",
+        "description": "Die Personen, an die dieses Blatt geht, wenn es die Abrechnung eines einzelnen Nutzers ist: der Name im Adressfeld, in der Anrede oder in der Kopfzeile jeder Seite. Jede Person ein Eintrag, in der Reihenfolge des Blattes. Steht nur ein Familienname da, bleibt vorname null. Nicht der Messdienst, nicht der Vermieter und nicht die Hausverwaltung. Leer lassen, wenn das Blatt keinen Nutzer nennt oder das Paket fuer alle Einheiten ist.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vorname", "nachname", "fundstelle"],
+          "properties": {
+            "vorname": { "type": ["string", "null"], "description": "Vorname, woertlich vom Blatt. Null, wenn keiner dasteht." },
+            "nachname": { "type": ["string", "null"], "description": "Familienname, woertlich vom Blatt." },
+            "fundstelle": { "type": ["string", "null"], "description": "Der Textausschnitt, in dem der Name steht, woertlich, etwa die Anschriftzeile." }
+          }
+        }
+      },
+      "abrechnung_eines_nutzers": {
+        "type": ["boolean", "null"],
+        "description": "true, wenn dieses Blatt die Abrechnung eines einzelnen Nutzers ist: es spricht ihn an (\"Ihre Heizkosten\", \"Ihr Anteil\") und nennt neben den Gesamtkosten der Liegenschaft nur die Betraege dieser einen Einheit. false, wenn es das Paket fuer alle Einheiten ist oder mehrere Einheiten auflistet, auch wenn nur eine davon lesbar war. null, wenn das nicht zu erkennen ist."
+      },
+      "abrechnungszeitraum_von": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT. Der Zeitraum, ueber den abgerechnet wird. Er entscheidet, in welche Abrechnung das Paket faellt, und ist nicht das Ausstellungsdatum."
+      },
+      "abrechnungszeitraum_bis": {
+        "type": ["string", "null"],
+        "description": "JJJJ-MM-TT, wie oben."
+      },
+      "gesamtkosten": {
+        "type": "array",
+        "description": "Die Gesamtkosten der Liegenschaft je Kostenart, bevor sie verteilt werden. Meist eine kurze Tabelle am Anfang: Heizung, Warmwasser, Kaltwasser, Messgeraetemiete, Abrechnungsservice. Gegen sie prueft das System die Einzelbetraege. Nur ablesen, was dasteht: nicht nachrechnen und nichts angleichen, auch wenn die Einzelbetraege nicht aufgehen.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kostenart_text", "betrag", "fundstelle"],
+          "properties": {
+            "kostenart_text": {
+              "type": "string",
+              "description": "Die Bezeichnung woertlich vom Blatt. Nicht auf einen Katalogbegriff uebersetzt: die Zuordnung ist nach ADR 0015 ein eigener Schritt mit Bestaetigung."
+            },
+            "betrag": {
+              "type": ["string", "null"],
+              "description": "Als Zeichenkette in der Schreibweise des Belegs, etwa \"7.264,35\". Ausdruecklich keine Zahl."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der woertliche Textausschnitt, aus dem die Zeile stammt."
+            }
+          }
+        }
+      },
+      "gesamtkosten_posten": {
+        "type": "array",
+        "description": "Die Unterposten, die das Blatt innerhalb der Gesamtkosten der Liegenschaft einzeln ausweist, meist in der Aufstellung der Kosten, etwa unter den Heizkosten \"Brennstoffkosten\", \"Betriebsstrom\", \"Verbrauchserfassung\", \"Geraetemiete\" oder unter den Kaltwasserkosten \"Verbrauchserfassung KW\". Ausdruecklich auch jeden Posten der Heiznebenkosten fuer sich, etwa Schornsteinfeger oder Kaminfeger, Wartung der Heizungsanlage, Betriebsstrom und Immissionsmessung, und jeden Posten der Ausgaben zur gesonderten Verteilung, etwa Frischwasser, Schmutzwasser oder Legionellenpruefung. Die Bezeichnung so, wie sie dort steht; ein Datum daneben gehoert weder in die Bezeichnung noch in den Betrag. Nur abschreiben, was auf dem Blatt steht: nichts ausrechnen, nichts zusammenzaehlen, nichts aufteilen. Je Unterposten der Betrag fuer die ganze Liegenschaft, nicht der Anteil einer Einheit und nicht eine Zwischensumme, die daneben steht. Die Gruppen selbst gehoeren nur in gesamtkosten und stehen hier nicht. Leer lassen, wenn das Blatt keine Unterposten nennt.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["gruppe", "bezeichnung", "betrag", "fundstelle"],
+          "properties": {
+            "gruppe": {
+              "type": ["string", "null"],
+              "description": "Die Kostenart aus gesamtkosten, zu der der Unterposten gehoert, woertlich wie dort, etwa \"Heizkosten\". Null, wenn das nicht zu erkennen ist."
+            },
+            "bezeichnung": {
+              "type": "string",
+              "description": "Die Bezeichnung des Unterpostens woertlich vom Blatt. Nicht auf einen Katalogbegriff uebersetzt."
+            },
+            "betrag": {
+              "type": ["string", "null"],
+              "description": "Als Zeichenkette in der Schreibweise des Belegs, etwa \"864,51\". Ausdruecklich keine Zahl."
+            },
+            "fundstelle": {
+              "type": ["string", "null"],
+              "description": "Der woertliche Textausschnitt, aus dem der Unterposten stammt."
+            }
+          }
+        }
+      },
+      "verteilerschluessel": {
+        "type": "array",
+        "description": "Welcher Schluessel fuer welche Kostenart benutzt wurde, so wie der Messdienst ihn angibt. Das ist eine der wertvollsten Angaben auf dem ganzen Blatt: sie ist ein Beleg fuer die geuebte Praxis und wird spaeter dem Vermieter zur Bestaetigung vorgelegt, nie still uebernommen.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kostenart_text", "schluessel_text", "grundanteil_prozent"],
+          "properties": {
+            "kostenart_text": { "type": "string", "description": "Die Kostenart, woertlich vom Blatt." },
+            "schluessel_text": {
+              "type": "string",
+              "description": "Der Schluessel woertlich, etwa \"Wohnflaeche\", \"Verbrauch\", \"Einheiten\", \"Personen\", \"30 % Grundkosten nach Flaeche, 70 % nach Verbrauch\"."
+            },
+            "grundanteil_prozent": {
+              "type": ["string", "null"],
+              "description": "Bei geteilten Schluesseln der feste Anteil in Prozent als Zeichenkette, etwa \"30\". Sonst null."
+            }
+          }
+        }
+      },
+      "einheitsbetraege": {
+        "type": "array",
+        "description": "Der Kern des Dokuments: eine Zeile je Einheit und Kostenart. Eine Liegenschaft mit sechs Wohnungen und drei Kostenarten ergibt achtzehn Zeilen. Nicht zusammenfassen und nicht saldieren.\n\nDie Einheit wird ueber ihre Bezeichnung gefuehrt. Steht in der Zeile auch der Name des Nutzers, gehoert er nach nutzer_name und nicht in die Bezeichnung.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["einheit_bezeichnung", "nutzer_name", "kostenart_text", "betrag", "anteil_text", "nutzungszeitraum_von", "nutzungszeitraum_bis", "fundstelle"],
+          "properties": {
+            "einheit_bezeichnung": {
+              "type": "string",
+              "description": "Wie die Wohnung auf dem Blatt bezeichnet ist, etwa \"Whg. 3\", \"EG links\", \"Nutzer 04\", \"1. OG rechts\". Woertlich. Wenn dort ein Personenname steht, stattdessen die Lage oder die Nutzernummer nehmen; der Name gehoert nach nutzer_name."
+            },
+            "nutzer_name": {
+              "type": ["string", "null"],
+              "description": "Der Name des Nutzers dieser Zeile, woertlich vom Blatt, wenn er in der Zeile oder in der Ueberschrift ihrer Einheit steht, etwa \"Mustermann\" oder \"Erika Mustermann\". Mehrere Personen so, wie sie dastehen. Null, wenn dort kein Name steht. Nicht der Messdienst und nicht der Vermieter."
+            },
+            "kostenart_text": { "type": "string", "description": "Die Kostenart, woertlich vom Blatt." },
+            "betrag": {
+              "type": ["string", "null"],
+              "description": "Der auf diese Einheit entfallende Betrag, als Zeichenkette in der Schreibweise des Belegs."
+            },
+            "anteil_text": {
+              "type": ["string", "null"],
+              "description": "Die Bezugsgroesse dieser Zeile woertlich, falls ausgewiesen: etwa \"68,40 m2\", \"3 Personen\", \"412 kWh\", \"1 Einheit\". Sie belegt, wie der Betrag zustande kommt."
+            },
+            "nutzungszeitraum_von": {
+              "type": ["string", "null"],
+              "description": "JJJJ-MM-TT. Nur wenn der Messdienst fuer diesen Nutzer einen eigenen Zeitraum ausweist, weil in der Wohnung im Abrechnungszeitraum der Nutzer gewechselt hat (Zwischenablesung, \"Nutzerwechsel\", \"Nutzungszeitraum 01.01.-30.06.\"). Steht dieselbe Wohnung zweimal da, je einmal je Nutzer, traegt jede Zeile ihren eigenen Zeitraum. Null, wenn die Zeile fuer den ganzen Abrechnungszeitraum gilt oder kein Zeitraum dabeisteht. Nicht ausrechnen, nur abschreiben."
+            },
+            "nutzungszeitraum_bis": {
+              "type": ["string", "null"],
+              "description": "JJJJ-MM-TT, wie oben. Null, wenn nutzungszeitraum_von null ist."
+            },
+            "fundstelle": { "type": ["string", "null"], "description": "Der woertliche Textausschnitt der Zeile." }
+          }
+        }
+      },
+      "lohnkosten_35a": {
+        "type": "array",
+        "description": "Die Lohnkosten nach § 35a EStG, die das Blatt je Wohnung ausweist, meist in einem eigenen Block mit einer Ueberschrift wie \"Haushaltsnahe Dienstleistungen\", \"Handwerkerleistungen\" oder \"Leistungsart 3 §35a Abs 3 EStG\" und einer Tabelle mit Kostenposition, Betrag, Kosten Nutzer, Anteil Nutzer, Lohnanteil und Lohnanteil Nutzer. Eine Zeile je Wohnung und Kostenposition, etwa Kaminreinigung oder Wartung Heizung. Nur abschreiben, was dasteht: nichts ausrechnen, nichts aufteilen, keine Summe und keine Zwischensumme als eigene Zeile. Leer lassen, wenn das Blatt keine Lohnkosten nach § 35a nennt.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["einheit_bezeichnung", "nutzer_name", "abschnitt_text", "kostenposition_text", "betrag", "kosten_nutzer", "anteil_nutzer_prozent", "lohnanteil", "lohnanteil_nutzer", "nutzungszeitraum_von", "nutzungszeitraum_bis", "fundstelle"],
+          "properties": {
+            "einheit_bezeichnung": { "type": "string", "description": "Die Wohnung, zu der der Block gehoert, woertlich wie in einheitsbetraege, etwa \"Whg. 3\" oder \"Nutzer 04\". Ein Personenname gehoert nach nutzer_name." },
+            "nutzer_name": { "type": ["string", "null"], "description": "Der Name des Nutzers dieser Wohnung, woertlich, wenn er beim Block steht. Null, wenn keiner dasteht. Nicht der Messdienst und nicht der Vermieter." },
+            "abschnitt_text": { "type": ["string", "null"], "description": "Die Ueberschrift des Blocks woertlich, mit dem Paragraphen, wenn er dasteht, etwa \"Haushaltsnahe Dienstleistungen, Leistungsart 3 §35a Abs 3 EStG\". Nicht deuten und nicht kuerzen." },
+            "kostenposition_text": { "type": "string", "description": "Die Kostenposition woertlich, etwa \"Kaminreinigung\" oder \"Wartung Heizung\". Nicht auf einen Katalogbegriff uebersetzt." },
+            "betrag": { "type": ["string", "null"], "description": "Der Betrag der Kostenposition fuer die ganze Liegenschaft, als Zeichenkette in der Schreibweise des Belegs. Null, wenn er nicht dasteht." },
+            "kosten_nutzer": { "type": ["string", "null"], "description": "Die Kosten dieser Wohnung an der Kostenposition, als Zeichenkette, wie gedruckt. Null, wenn sie nicht dastehen." },
+            "anteil_nutzer_prozent": { "type": ["string", "null"], "description": "Der Anteil der Wohnung in Prozent, woertlich, etwa \"12,26\". Nicht selbst ausrechnen." },
+            "lohnanteil": { "type": ["string", "null"], "description": "Der Lohnanteil der Kostenposition fuer die ganze Liegenschaft, als Zeichenkette, wie gedruckt. Null, wenn er nicht dasteht." },
+            "lohnanteil_nutzer": { "type": ["string", "null"], "description": "Der Lohnanteil dieser Wohnung an der Kostenposition, als Zeichenkette, wie gedruckt, etwa \"19,07\". Das ist der Betrag, um den es geht. Nicht selbst ausrechnen: steht er nicht da, bleibt das Feld null." },
+            "nutzungszeitraum_von": { "type": ["string", "null"], "description": "JJJJ-MM-TT. Nur wenn der Block fuer diesen Nutzer einen eigenen Zeitraum nennt, weil in der Wohnung der Nutzer gewechselt hat, wie in einheitsbetraege. Sonst null." },
+            "nutzungszeitraum_bis": { "type": ["string", "null"], "description": "JJJJ-MM-TT, wie oben. Null, wenn nutzungszeitraum_von null ist." },
+            "fundstelle": { "type": ["string", "null"], "description": "Der woertliche Textausschnitt der Zeile, mit der Kostenposition und dem Lohnanteil des Nutzers." }
+          }
+        }
+      },
+      "zaehler": {
+        "type": "array",
+        "description": "Zaehler und Staende, soweit ausgewiesen. Sie belegen den Verbrauch gegenueber dem Mieter und sind die einzige Angabe, mit der sich eine Verbrauchszeile spaeter nachvollziehen laesst. Leer lassen, wenn keine Zaehlertabelle vorliegt.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nummer", "art", "einheit_bezeichnung", "stand_alt", "stand_neu", "verbrauch", "messgroesse"],
+          "properties": {
+            "nummer": {
+              "type": ["string", "null"],
+              "description": "Die Zaehlernummer, Zeichen fuer Zeichen. Hier nichts raten und nichts ergaenzen: eine falsch gelesene Ziffer macht den Zaehler unauffindbar, und anders als bei einem Betrag faellt das niemandem auf."
+            },
+            "art": { "type": ["string", "null"], "description": "Etwa \"Heizkostenverteiler\", \"Waermezaehler\", \"Warmwasserzaehler\", \"Kaltwasserzaehler\"." },
+            "einheit_bezeichnung": { "type": ["string", "null"], "description": "Zu welcher Einheit der Zaehler gehoert, wie in einheitsbetraege bezeichnet." },
+            "stand_alt": { "type": ["string", "null"], "description": "Anfangsstand als Zeichenkette, in der Schreibweise des Belegs." },
+            "stand_neu": { "type": ["string", "null"], "description": "Endstand als Zeichenkette." },
+            "verbrauch": { "type": ["string", "null"], "description": "Der ausgewiesene Verbrauch als Zeichenkette. Nicht selbst ausrechnen: wenn er nicht dasteht, bleibt das Feld null." },
+            "messgroesse": { "type": ["string", "null"], "description": "Die Einheit der Messung, etwa \"m3\", \"kWh\", \"Einheiten\", \"MWh\"." }
+          }
+        }
+      },
+      "co2_menge_kg": {
+        "type": ["string", "null"],
+        "description": "Die ausgewiesene CO2-Menge in Kilogramm als Zeichenkette. Seit dem CO2KostAufG stehen diese Angaben auf vielen Abrechnungen. Nicht ausrechnen, nur abschreiben."
+      },
+      "co2_kostenanteil_vermieter": {
+        "type": ["string", "null"],
+        "description": "Der CO2-Kostenanteil des Vermieters fuer die Einheit, deren Betraege auf diesem Blatt stehen, als Zeichenkette in der Schreibweise des Belegs. Auf der Abrechnung eines einzelnen Nutzers ist das der Betrag in der Spalte fuer diesen Nutzer, etwa hinter \"Diesen Betrag muss Ihnen Ihr Vermieter erstatten\" oder unter \"Ihr Anteil an der CO2-Abgabe\". Ausdruecklich NICHT der Vermieteranteil der ganzen Liegenschaft, der meist daneben in der ersten Spalte steht: der gehoert in co2_kostenanteil_vermieter_liegenschaft. Null, wenn fuer die Einheit nichts ausgewiesen ist oder das Blatt die Betraege mehrerer Einheiten nennt."
+      },
+      "co2_kostenanteil_mieter": {
+        "type": ["string", "null"],
+        "description": "Der CO2-Kostenanteil, den der Mieter der Einheit dieses Blattes selbst traegt, als Zeichenkette, etwa hinter \"in Ihren Heizkosten bereits enthalten\". Nicht der Mieteranteil der ganzen Liegenschaft. Null, wenn fuer die Einheit nichts ausgewiesen ist oder das Blatt die Betraege mehrerer Einheiten nennt."
+      },
+      "co2_kostenanteil_vermieter_liegenschaft": {
+        "type": ["string", "null"],
+        "description": "Der Anteil des Vermieters an der CO2-Abgabe der ganzen Liegenschaft, als Zeichenkette, so wie er auf dem Blatt steht. Nur abschreiben, nicht ausrechnen. Null, wenn nicht ausgewiesen."
+      },
+      "brennstoff_art": {
+        "type": ["string", "null"],
+        "description": "Etwa \"Heizoel\", \"Erdgas\", \"Fernwaerme\", \"Pellets\". Null, wenn nicht ausgewiesen."
+      },
+      "brennstoff_menge": {
+        "type": ["string", "null"],
+        "description": "Die verbrauchte Menge mit ihrer Einheit, woertlich vom Blatt, etwa \"5.000 l\" oder \"42.300 kWh\". Traegt die Abgrenzung ueber den Jahreswechsel."
+      }
+    }
+  }
+}

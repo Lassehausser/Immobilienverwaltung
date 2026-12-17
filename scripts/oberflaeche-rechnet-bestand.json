@@ -1,0 +1,28 @@
+{
+  "app/erfassung.tsx": {
+    "geld": 5
+  },
+  "app/tagesgruss.ts": {
+    "datum": 1
+  },
+  "app/texte/offene-punkte.ts": {
+    "geld": 1,
+    "rundung": 1
+  },
+  "components/diagramme.tsx": {
+    "geld": 5,
+    "rundung": 2
+  },
+  "components/finanzen-ansicht.tsx": {
+    "geld": 1
+  },
+  "components/mietverhaeltnisse-erfassung.tsx": {
+    "geld": 3
+  },
+  "components/start-uebersicht.tsx": {
+    "datum": 1
+  },
+  "components/tagesgruss.tsx": {
+    "datum": 1
+  }
+}

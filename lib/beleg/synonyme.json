@@ -1,0 +1,74 @@
+{
+  "$comment": "Wie ein Feld auf dem Blatt heisst, wenn es nicht so heisst wie im Fragebogen. Je Fragebogen des zweiten Durchgangs, je Feld: `auch` sind Woerter, die auf echten Blaettern an der Stelle dieses Feldes standen; `hinweis` ist ein Satz darueber, wo das Feld auf einem verbreiteten Formular steht; `gesehen` nennt den Beleg, an dem der Eintrag entstanden ist — Datum, Formular, Stelle. Ein Eintrag entsteht aus einer Messung und nicht aus einer Vermutung: erst wenn das Modell ein Feld an einem echten Blatt ausgelassen hat, kommt hier eine Zeile dazu. lib/beleg/schemata.ts haengt alles an die Feldbeschreibung an, bevor der Fragebogen zum Modell geht; die Schemadateien selbst bleiben unveraendert. Ein Test haelt fest, dass jedes Feld hier im Schema existiert. ADR 0084.",
+  "mietvertrag": {
+    "kaltmiete": {
+      "auch": [
+        "Wohnung",
+        "Miete fuer die Wohnung",
+        "Grundmiete",
+        "Nettokaltmiete",
+        "Nettomiete",
+        "Miete ohne Heiz- und Betriebskosten",
+        "Pacht",
+        "Pachtzins",
+        "Nettopacht",
+        "Netto-Pacht"
+      ],
+      "hinweis": "Auf dem Formular des Verlags fuer Hausbesitzer steht die Kaltmiete unter \"Die Miete betraegt monatlich fuer\" in der ersten Zeile \"a) Wohnung\", ohne dass das Wort Kaltmiete vorkommt. Die Zeilen darunter sind Geschaeftsraeume, Sonstiges (Garage, Stellplatz), die Heizkosten-Vorauszahlung und die Betriebskosten-Vorauszahlung; darunter steht \"zusammen\" mit der Summe. Steht ein Betrag in der Zeile Wohnung, ist das die Kaltmiete — auch wenn die Zeile in der Textebene ihre Beschriftung verloren hat und nur der Betrag mit EURO dasteht.",
+      "gesehen": [
+        "2026-09-11 Mietvertrag Verlag fuer Hausbesitzer 07/2009, Seite 3: \"a) Wohnung 900,00 EURO\" handschriftlich, viermal nicht gelesen; 160,00 und zusammen 1.060,00 wurden gelesen",
+        "2026-10-08 Gewerberaumpachtvertrag, Ziffer 4.1: \"Die monatliche Pacht fuer die Pachtsache betraegt ... 1.458.- EUR zzgl. ges. MwSt.\"; gelesen, aber als nicht im Text stehend geleert, weil \"1.458.-\" keine bekannte Schreibweise war (Issue #937, ADR 0341)"
+      ]
+    },
+    "vorauszahlung_betriebskosten": {
+      "auch": [
+        "sonstige Betriebskosten-Vorauszahlungen",
+        "Nebenkostenvorauszahlung",
+        "Betriebskostenvorauszahlung",
+        "Vorauszahlung Nebenkosten"
+      ],
+      "hinweis": "Auf dem Formular des Verlags fuer Hausbesitzer ist es die Zeile \"e) sonstige Betriebskosten-Vorauszahlungen (siehe folg. Ziffer 2)\".",
+      "gesehen": [
+        "2026-09-11 Mietvertrag Verlag fuer Hausbesitzer 07/2009, Seite 3: gelesen"
+      ]
+    },
+    "vorauszahlung_heizkosten": {
+      "auch": [
+        "Heizkosten / Warmwasser-Vorauszahlung",
+        "Heizkostenvorauszahlung",
+        "Vorauszahlung Heizung und Warmwasser"
+      ],
+      "hinweis": "Auf dem Formular des Verlags fuer Hausbesitzer ist es die Zeile \"d) Heizkosten / Warmwasser-Vorauszahlung\". Ist sie leer oder durchgestrichen, gibt es keine.",
+      "gesehen": [
+        "2026-09-11 Mietvertrag Verlag fuer Hausbesitzer 07/2009, Seite 3: Zeile leer, richtig als null gelesen"
+      ]
+    },
+    "mietsachen": {
+      "auch": [
+        "Sonstiges",
+        "Garage",
+        "Stellplatz"
+      ],
+      "hinweis": "Auf dem Formular des Verlags fuer Hausbesitzer ist es die Zeile \"c) Sonstiges\" zwischen den Geschaeftsraeumen und den Vorauszahlungen. Sie ist meist leer; steht dort ein Betrag, gehoert er hierher und nicht zur Kaltmiete. Die Zeile \"b) Geschaeftsraeume\" gehoert ebenfalls hierher, solange daneben eine eigene Zeile fuer die Wohnung steht.",
+      "gesehen": [
+        "2026-09-11 Mietvertrag Verlag fuer Hausbesitzer 07/2009, Seite 3: die Zeile \"c) Sonstiges (Garage, Stellplatz)\" steht auf dem Vordruck und war leer. Das Feld gab es damals nicht, gelesen wurde sie also nie. Die drei Woerter oben sind die des gedruckten Formulars und keine geratenen Synonyme; was Vermieter sonst noch hineinschreiben, kommt hier erst dazu, wenn es jemand gesehen hat."
+      ]
+    },
+    "gesamtmiete": {
+      "auch": [
+        "zusammen",
+        "Gesamtmiete",
+        "monatlich insgesamt",
+        "Summe"
+      ],
+      "hinweis": "Auf dem Formular des Verlags fuer Hausbesitzer steht sie in der Zeile \"zusammen\" unter den Einzelbetraegen.",
+      "gesehen": [
+        "2026-09-11 Mietvertrag Verlag fuer Hausbesitzer 07/2009, Seite 3: \"zusammen 1.060,00\" gelesen"
+      ]
+    }
+  },
+  "rechnung": {},
+  "messdienstabrechnung": {},
+  "mietanpassung": {},
+  "eigene_abrechnung": {}
+}
