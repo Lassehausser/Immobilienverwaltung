@@ -156,9 +156,8 @@ ebenso persönliche Daten aus Tests und Dokumentation.
 
 ## Nutzung
 
-Alle Rechte liegen bei den Autoren. Der Empfänger dieser Kopie darf sie lesen,
-ausprobieren und Ideen daraus für eigene, private Projekte verwenden. Eine
-Weitergabe des Codes an Dritte oder eine kommerzielle Nutzung ist nicht
-gestattet. Die Software ist ungeprüft für den echten Einsatz und kommt ohne
-Gewähr. Die Paragraphenverweise in der Dokumentation sind nicht anwaltlich
-geprüft.
+Alle Rechte liegen bei den Autoren. Jeder darf den Code lesen, ausprobieren
+und Ideen daraus für eigene, private Projekte verwenden. Den Code
+weiterzugeben oder kommerziell zu nutzen, ist nicht gestattet. Die Software
+ist für den echten Einsatz nicht geprüft und kommt ohne Gewähr. Die
+Paragraphenverweise in der Dokumentation sind nicht anwaltlich geprüft.
